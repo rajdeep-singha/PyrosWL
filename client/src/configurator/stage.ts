@@ -37,7 +37,12 @@ export interface ArmView {
   elbowSpin: THREE.Group;     // the elbow actuator, about its own axis
   elbowAxis: THREE.Vector3;
   elbowRadius: number;        // m
+  shell: THREE.MeshStandardMaterial[];   // the cast housing round the elbow, for X-ray
+  elbowAccent: THREE.MeshStandardMaterial[];
 }
+
+// The cast pieces that close over the elbow actuator.
+const SHELL = /^(upper_arm_link__upper_arm_link_end|forearm_link__forearm_link_start)/;
 
 /** Build an arm from its glTF: pose it, colour each actuator's ring by its load. */
 export function makeArm(src: THREE.Group, info: Record<string, { axis: number[]; child: string }>,
@@ -55,6 +60,18 @@ export function makeArm(src: THREE.Group, info: Record<string, { axis: number[];
     joints.set(name, { node, axis: new THREE.Vector3(...j.axis).normalize(), rest: node.quaternion.clone() });
   }
   const loadBy = new Map(loads.map((l) => [l.joint, l]));
+  const shell: THREE.MeshStandardMaterial[] = [];
+  const elbowAccent: THREE.MeshStandardMaterial[] = [];
+  scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const owner = visualOwner(mesh);
+    if (!owner || !SHELL.test(`${owner.link}__${owner.visual}`)) return;
+    const m = (mesh.material as THREE.MeshStandardMaterial).clone();
+    m.transparent = true;    // always: switching it would recompile the shader mid-move
+    mesh.material = m;
+    shell.push(m);
+  });
   // Rings: each actuator's accent, coloured by the engine's verdict.
   scene.traverse((o) => {
     const mesh = o as THREE.Mesh;
@@ -69,6 +86,7 @@ export function makeArm(src: THREE.Group, info: Record<string, { axis: number[];
     m.emissive.copy(COLOURS[verdict(l)]).multiplyScalar(0.55);
     m.roughness = 0.35;
     mesh.material = m;
+    if (joint === "elbow_joint") elbowAccent.push(m);
   });
   // The elbow actuator: every visual on the upper arm that isn't the arm itself.
   const upper = byName.get("L__upper_arm_link")!;
@@ -91,7 +109,7 @@ export function makeArm(src: THREE.Group, info: Record<string, { axis: number[];
   box.getSize(size);
   const elbowAxis = new THREE.Vector3(...info.elbow_joint.axis).normalize();
   const elbowRadius = Math.max(size.x, size.z, size.y) / 2;
-  const arm: ArmView = { root, joints, elbowSpin, elbowAxis, elbowRadius };
+  const arm: ArmView = { root, joints, elbowSpin, elbowAxis, elbowRadius, shell, elbowAccent };
   pose(arm, 0);
   return arm;
 }
@@ -131,6 +149,7 @@ export class Stage {
   carH = 0.46;         // its height at most, × viewport height
   centerY = 0.46;      // the arm's centre, × viewport height
   spin = 0;            // the elbow actuator's turn, rad
+  ghost = 0;           // 0 solid, 1 the elbow's housing X-rayed
   private w = 1;
   private h = 1;
   private clock = performance.now();
@@ -148,12 +167,12 @@ export class Stage {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.55;
     const key = new THREE.DirectionalLight("#ffffff", 2.4);
-    key.position.set(-1.2, 2.6, 2.0);
+    key.position.set(-0.8, 3.8, 1.7);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.left = -1.5; key.shadow.camera.right = 1.5;
     key.shadow.camera.top = 1.5; key.shadow.camera.bottom = -1.5;
-    key.shadow.radius = 6;
+    key.shadow.radius = 10;
     key.shadow.bias = -0.0004;
     this.scene.add(key);
     const rim = new THREE.DirectionalLight("#7dd3fc", 2.2);
@@ -162,10 +181,31 @@ export class Stage {
     const fill = new THREE.DirectionalLight("#a5b4fc", 0.35);
     fill.position.set(2, 0.4, 2);
     this.scene.add(fill);
-    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.5 }));
+    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.42 }));
     this.floor.rotation.x = -Math.PI / 2;
     this.floor.receiveShadow = true;
     this.scene.add(this.floor);
+    // a pool of light on the floor, in the option's colour
+    const g = document.createElement("canvas");
+    g.width = g.height = 256;
+    const cx = g.getContext("2d")!;
+    const grad = cx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(0.45, "rgba(255,255,255,0.35)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    cx.fillStyle = grad;
+    cx.fillRect(0, 0, 256, 256);
+    this.pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(g), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 }));
+    this.pool.rotation.x = -Math.PI / 2;
+    this.pool.position.y = 0.001;
+    this.scene.add(this.pool);
+  }
+  private pool: THREE.Mesh;
+
+  /** The floor's pool of light, in an option's colour. */
+  setTint(colour: string) {
+    (this.pool.material as THREE.MeshBasicMaterial).color.set(colour);
   }
 
   setArm(arm: ArmView) {
@@ -246,6 +286,12 @@ export class Stage {
     if (this.arm) {
       pose(this.arm, t);
       this.arm.elbowSpin.quaternion.setFromAxisAngle(this.arm.elbowAxis, this.spin);
+      const g = THREE.MathUtils.clamp(this.ghost, 0, 1);
+      for (const m of this.arm.shell) {
+        m.opacity = 1 - 0.9 * g;
+        m.depthWrite = g < 0.4;
+      }
+      for (const m of this.arm.elbowAccent) m.emissiveIntensity = 1 + 1.6 * g;
     }
     this.place();
     this.renderer.render(this.scene, this.camera);
@@ -298,11 +344,27 @@ export async function lightStill(src: THREE.Group, info: Record<string, { axis: 
   const size = new THREE.Vector3(); box.getSize(size); box.getCenter(c);
   const cam = new THREE.PerspectiveCamera(20, w / h, 0.05, 50);
   const radius = size.length() / 2;
-  const dist = radius / Math.sin(THREE.MathUtils.degToRad(10)) * 1.02;
+  const dist = radius / Math.sin(THREE.MathUtils.degToRad(10)) * 0.86;
   cam.position.set(c.x + dist * 0.55, c.y + dist * 0.42, c.z + dist * 0.72);
   cam.lookAt(c);
   r.render(scene, cam);
-  const url = canvas.toDataURL("image/png");
+  // crop to what was drawn, the shadow included, so the arm fills its box
+  const g = document.createElement("canvas");
+  g.width = canvas.width; g.height = canvas.height;
+  const cx = g.getContext("2d", { willReadFrequently: true })!;
+  cx.drawImage(canvas, 0, 0);
+  const px = cx.getImageData(0, 0, g.width, g.height).data;
+  let x0 = g.width, y0 = g.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < g.height; y += 2)
+    for (let x = 0; x < g.width; x += 2)
+      if (px[(y * g.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const pad = Math.round(g.width * 0.03);
+  x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad);
+  x1 = Math.min(g.width, x1 + pad); y1 = Math.min(g.height, y1 + pad);
+  const out = document.createElement("canvas");
+  out.width = Math.max(1, x1 - x0); out.height = Math.max(1, y1 - y0);
+  out.getContext("2d")!.drawImage(g, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  const url = out.toDataURL("image/png");
   r.dispose();
   pmrem.dispose();
   return url;

@@ -64,6 +64,19 @@
 .glow { position: absolute; inset: 0; pointer-events: none; z-index: 2;
   background: radial-gradient(60% 45% at 50% 70%, rgba(125, 211, 252, 0.06), transparent 70%); }
 
+/* the step's title */
+.title { position: absolute; left: 52px; z-index: 6; max-width: 440px; pointer-events: none; }
+.title.right { left: auto; right: 40px; width: 380px; }
+.title .eb { display: block; font: 500 12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+.title h1 { margin: 0 0 14px; font-size: 44px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; color: var(--text); text-wrap: balance; }
+.title.right h1 { font-size: 34px; margin-bottom: 10px; }
+.title p { margin: 0; font-size: 15px; line-height: 1.5; color: #aab2bc; max-width: 400px; }
+.title.right p { font-size: 14px; }
+
+/* the verdict ring round the elbow */
+.halo { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; opacity: 0; z-index: 2;
+  border: 1.5px solid currentColor; box-shadow: 0 0 24px -2px currentColor, inset 0 0 24px -6px currentColor; }
+
 /* payload ticker */
 .ticker { position: absolute; left: 0; right: 0; height: 120px; z-index: 5; pointer-events: none; }
 .track { position: absolute; top: 0; left: 0; height: 100%; will-change: transform; }
@@ -92,7 +105,7 @@
 
 /* elbow cards */
 .ecards { position: absolute; z-index: 6; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
-.ec { width: 380px; min-height: 132px; padding: 18px 22px; background: var(--card); border-radius: 12px; opacity: 0;
+.ec { width: 380px; padding: 16px 20px; background: var(--card); border-radius: 12px; opacity: 0;
   text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; pointer-events: auto;
   transition: background 0.4s ease-out, filter 0.2s; }
 .ec:hover { filter: brightness(1.15); }
@@ -103,6 +116,11 @@
 .ec .l { font-size: 12px; color: var(--muted); }
 .ec .pct { grid-row: 2 / span 2; grid-column: 2; align-self: center; font-size: 28px; font-weight: 400; text-align: right; }
 .ec .tag { font-size: 11px; color: var(--accent); }
+.ec .lb { grid-column: 1 / -1; position: relative; height: 4px; border-radius: 2px; background: #252b31; margin: 6px 0 2px; }
+.ec .lb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; }
+.ec .lb b { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #8a929d; }
+.ec.on .lb { background: #d6dce2; }
+.ec.on .lb b { background: #101316; }
 .ec.on { background: var(--light); color: var(--ltext); }
 .ec.on .t em, .ec.on .l { color: #66707b; }
 
@@ -137,6 +155,16 @@
 .hd.light .stat span { color: #66707b; }
 .hd.light .next { background: #101316 !important; color: #fff !important; border-color: #101316 !important; }
 .still { position: absolute; }
+.sum { position: absolute; left: 52px; max-width: 520px; }
+.sum .eb { display: block; font: 500 12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.06em; text-transform: uppercase; color: #3f6f86; margin-bottom: 10px; }
+.sum h2 { margin: 0 0 6px; font-size: 40px; font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; }
+.sum .sub { margin: 0 0 14px; font-size: 15px; color: #4c5560; }
+.sum .good, .sum .bad { margin: 0; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500;
+  padding: 8px 14px; border-radius: 999px; flex-wrap: wrap; }
+.sum .good { background: #dcf5e4; color: #166534; }
+.sum .bad { background: #fde3e3; color: #991b1b; }
+.sum i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.sum button { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .still img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .specs { position: absolute; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .spec { border: 1px solid var(--lline); background: var(--lcard); border-radius: 12px; padding: 13px 16px 12px;
@@ -175,7 +203,11 @@
   .mc { flex: none; width: 190px; height: 150px; }
   .caption { left: 28px; bottom: 196px; }
   .lightp { overflow-y: auto; }
+  .sum { left: 28px; right: 28px; }
+  .sum h2 { font-size: 30px; }
   .budget { display: none; }
+  .title, .title.right { left: 28px; right: 28px; width: auto; max-width: 560px; }
+  .title h1, .title.right h1 { font-size: 32px; }
 }
 /* phone */
 @media (max-width: 600px) {
@@ -202,8 +234,15 @@
   .mcards { left: 16px; right: 16px; bottom: 18px; gap: 10px; }
   .caption { left: 16px; right: 16px; bottom: 166px; }
   .caption h3 { font-size: 22px; }
+  .title, .title.right { left: 16px; right: 16px; }
+  .title .eb { margin-bottom: 8px; font-size: 11px; }
+  .title h1, .title.right h1 { font-size: 24px; margin-bottom: 0; }
+  .title p { display: none; }
   .caption p { font-size: 13px; }
   .specs { gap: 10px; }
+  .sum { left: 16px; right: 16px; }
+  .sum h2 { font-size: 24px; }
+  .sum .sub { font-size: 13px; margin-bottom: 10px; }
   .spec { padding: 14px; min-height: 86px; }
   .spec .val { font-size: 15px; }
 }

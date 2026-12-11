@@ -89,9 +89,11 @@ export function Configurator() {
           <div className="layer front" data-el="front" style={{ background: "#0a0c11" }}><canvas data-el="gl" /></div>
           <div className="glow" />
           <div className="dip" data-el="dip" />
+          <div className="halo" data-el="halo" />
           <div className="layer" data-el="stagehit" style={{ zIndex: 3 }} />
         </div>
         <Header />
+        <div className="title" data-el="title" />
         <div className="budget" data-el="budget" />
         <div className="ticker" data-el="ticker"><div className="track" data-el="track" /></div>
         <div className="arrow" data-el="arrow"><Arrow /></div>
@@ -118,6 +120,7 @@ export function Configurator() {
       </section>
       <section className="lightp" data-el="lightp" aria-label="Your arm">
         <Header light />
+        <div className="sum" data-el="sum" />
         <div className="still" data-el="still"><img data-el="stillimg" alt="The arm you configured, three-quarter view" /></div>
         <div className="specs" data-el="specs" />
       </section>
