@@ -6,24 +6,29 @@ import { Mark } from "@/components/layout/Mark";
 import { release } from "@/release";
 import { detectOS } from "@/lib/os";
 
-const TABS = ["Payload", "Actuators", "Inside", "Build"];
+const STEPS = ["Payload", "Actuators", "Inside", "Build"];
 
-// The IDE, as it looks with an arm open. fx, fy: the close-up's focus.
+// The IDE, as it looks with an arm open. fx, fy: where the close-up looks.
 const SHOTS: Shot[] = [
-  { img: "/assets/shots/physics.jpg", title: "Torque budget", sub: "Every joint, 400 poses", fx: 0.5, fy: 0.8,
-    head: "Every joint against its rating", text: "Peak torque over the whole range of motion, with gravity, inertia and your payload, next to what the part is rated for." },
-  { img: "/assets/shots/inspector.jpg", title: "Inspector", sub: "Parts that fit, by margin", fx: 0.88, fy: 0.62,
-    head: "The parts that would hold it", text: "Click a joint: its torque split into terms, and the actuators from makers' datasheets that fit, ranked by margin. One click swaps one in." },
-  { img: "/assets/shots/agent.jpg", title: "Agent", sub: "Any model, engine-checked", fx: 0.85, fy: 0.45,
-    head: "Your model, checked by the engine", text: "Claude, GPT, Gemini or a model on your machine. It reasons; pyros supplies every number, and every file it changes comes with a diff." },
-  { img: "/assets/shots/make.jpg", title: "Make it", sub: "STEP, STL and BOM", fx: 0.45, fy: 0.45,
-    head: "Every part, ready to make", text: "STEP and STL for each made part, with the makers' bolt circles, and a bill of materials you can order from." },
-  { img: "/assets/shots/run.jpg", title: "Run it", sub: "Gazebo, MuJoCo, ROS 2", fx: 0.5, fy: 0.78,
-    head: "Then run it", text: "Build with colcon, launch, simulate in Gazebo or MuJoCo, and watch the running robot's topics, TF and logs." },
+  { img: "/assets/shots/physics.jpg", title: "Torque budget", fx: 0.62, fy: 0.8,
+    head: "Every joint, against its rating",
+    text: "Peak torque over the whole range of motion, with gravity, inertia and the payload, next to what the motor is rated for." },
+  { img: "/assets/shots/inspector.jpg", title: "Inspector", fx: 0.88, fy: 0.62,
+    head: "The parts that would hold it",
+    text: "Click a joint to see its torque split into terms, and the actuators from makers' datasheets that fit, ranked by margin." },
+  { img: "/assets/shots/agent.jpg", title: "Agent", fx: 0.85, fy: 0.45,
+    head: "Bring your own model",
+    text: "Claude, GPT, Gemini, or one running on your machine. The model reasons; every number comes from pyros, and every change arrives as a diff." },
+  { img: "/assets/shots/make.jpg", title: "Make it", fx: 0.6, fy: 0.45,
+    head: "Parts you can make",
+    text: "STEP and STL for every machined part, drilled to the makers' bolt circles, and a bill of materials you can order from." },
+  { img: "/assets/shots/run.jpg", title: "Run it", fx: 0.62, fy: 0.78,
+    head: "Then run it",
+    text: "Build with colcon, launch it, simulate in Gazebo or MuJoCo, and watch the running robot's topics, transforms and logs." },
 ];
 
 const Arrow = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M4 12h16M14 6l6 6-6 6" />
   </svg>
 );
@@ -32,18 +37,16 @@ function Header({ light }: { light?: boolean }) {
   return (
     <header className={`hd${light ? " light" : ""}`}>
       <a className="brand" href="/"><Mark light={light} /> pyros</a>
-      <nav className="tabs" aria-label="Steps">
-        <span className="pill" />
-        {TABS.map((t, i) => <button key={t} className="tab" data-i={i}>{t}</button>)}
+      <nav className="steps" aria-label="Steps">
+        {STEPS.map((t, i) => (
+          <button key={t} className="step" data-i={i}><span className="num">{String(i + 1).padStart(2, "0")}</span>{t}</button>
+        ))}
+        <span className="bar" />
       </nav>
-      <div className="stat" data-stat><b className="num" /><span /></div>
-      {light ? (
-        <a className="next" href="#cfg-email" data-cta>
-          {release.live ? "Download" : "Get early access"} <Arrow />
-        </a>
-      ) : (
-        <button className="next" data-next>Next step <Arrow /></button>
-      )}
+      <div className="right">
+        <a className="plain" href="/docs">Docs</a>
+        <button className="pill" data-cta>{release.live ? "Download" : "Get early access"} <Arrow /></button>
+      </div>
     </header>
   );
 }
@@ -71,7 +74,7 @@ export function Configurator() {
         const { supabase } = await import("@/lib/supabase");
         const { error } = await supabase.from("waitlist").insert([{ email: input.value }]);
         if (error && error.code !== "23505") throw error;
-        say(error ? "You're already on the list." : "You're on the list. We'll email you the download.");
+        say(error ? "You're already on the list." : "Thanks. We'll email you when your download is ready.");
         input.value = "";
       } catch {
         say("That didn't go through. Try again in a moment.");
@@ -86,18 +89,39 @@ export function Configurator() {
       <section aria-label="Configure an arm">
         <div className="stage" data-el="stagewrap">
           <div className="layer back" data-el="back"><canvas data-el="snap" /></div>
-          <div className="layer front" data-el="front" style={{ background: "#0a0c11" }}><canvas data-el="gl" /></div>
-          <div className="glow" />
+          <div className="layer front" data-el="front"><canvas data-el="gl" /></div>
           <div className="dip" data-el="dip" />
-          <div className="halo" data-el="halo" />
           <div className="layer" data-el="stagehit" style={{ zIndex: 3 }} />
         </div>
         <Header />
-        <div className="title" data-el="title" />
-        <div className="budget" data-el="budget" />
-        <div className="ticker" data-el="ticker"><div className="track" data-el="track" /></div>
+
+        <div className="hero" data-el="hero">
+          <h1>Physical AI needs<br />physical engineering.</h1>
+          <p>
+            pyros is an IDE for building robots. It sizes every motor against real parts, draws the CAD, writes the
+            URDF and the parts list, and runs it all in simulation. Use it with Claude, or any model you like.
+          </p>
+          <div className="row">
+            <button className="pill" data-cta>{release.live ? "Download" : "Get early access"} <Arrow /></button>
+            <a className="textlink" href="/docs">Read the docs</a>
+          </div>
+        </div>
+
+        <div className="ticker" data-el="ticker">
+          <span className="label" data-el="ticklabel">Payload at 0.8 m reach</span>
+          <div className="track" data-el="track" />
+        </div>
+
+        <div className="veil" data-el="veil" />
+        <div className="elbow" data-el="elbow">
+          <span className="label">The elbow</span>
+          <h2>Choose its actuator</h2>
+          <p>pyros loads each one through 400 poses with the payload moving, and checks it against the maker's rating.</p>
+          <div className="opts" data-el="opts" />
+        </div>
+
         <div className="arrow" data-el="arrow"><Arrow /></div>
-        <div className="ecards" data-el="ecards" />
+
         <div className="inside" data-el="inside">
           <div className="frame" data-el="frame">
             {SHOTS.map((s, i) => (
@@ -108,20 +132,25 @@ export function Configurator() {
           </div>
           <div className="shade" />
         </div>
-        <div className="caption" data-el="caption" />
-        <div className="mcards" data-el="mcards">
-          {SHOTS.map((s, i) => (
-            <button className={`mc${i === 0 ? " on" : ""}`} key={s.img} data-i={i}>
-              <span className="t"><em className="num">{String(i + 1).padStart(2, "0")}</em>{s.title}<span>{s.sub}</span></span>
-              <span className="sw" style={{ backgroundImage: `url(${s.img})`, backgroundSize: "320%", backgroundPosition: `${s.fx * 100}% ${s.fy * 100}%` }} />
-            </button>
-          ))}
+        <div className="incopy" data-el="incopy">
+          <span className="label">Inside pyros</span>
+          <h2 data-el="inhead" />
+          <p data-el="intext" />
+          <div className="dashes" data-el="dashes">{SHOTS.map((s) => <i key={s.img} />)}</div>
+          <div className="feats" data-el="feats">
+            {SHOTS.map((s, i) => (
+              <button className="feat" key={s.img} data-i={i}><span className="num">{String(i + 1).padStart(2, "0")}</span>{s.title}</button>
+            ))}
+          </div>
         </div>
+
+        <button className="ghostbtn next" data-next><span data-el="nextlabel">Next: Actuators</span> <Arrow /></button>
       </section>
+
       <section className="lightp" data-el="lightp" aria-label="Your arm">
         <Header light />
         <div className="sum" data-el="sum" />
-        <div className="still" data-el="still"><img data-el="stillimg" alt="The arm you configured, three-quarter view" /></div>
+        <div className="still" data-el="still"><img data-el="stillimg" alt="The arm you configured" /></div>
         <div className="specs" data-el="specs" />
       </section>
     </div>

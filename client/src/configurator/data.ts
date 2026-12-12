@@ -62,9 +62,9 @@ export function verdict(j: JointLoad): Verdict {
 export function verdictText(j: JointLoad): string {
   const v = verdict(j);
   if (v === "over") return "Can't hold it";
-  if (v === "near") return "Holds, below pyros's margin";
+  if (v === "near") return "Holds, with too little margin";
   const m = Math.min(j.continuous / Math.max(j.holding, 1e-9), j.peak / Math.max(j.moving, 1e-9));
-  return `Holds, ×${m.toFixed(1)} margin`;
+  return `Holds, ${m.toFixed(1)}× margin`;
 }
 
 export const JOINT_LABEL: Record<string, string> = {

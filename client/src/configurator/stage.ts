@@ -3,21 +3,46 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ACTUATOR_LINK, type JointLoad, verdict } from "./data";
 
-const COLOURS = { ok: new THREE.Color("#4ade80"), near: new THREE.Color("#fbbf24"), over: new THREE.Color("#f87171") };
+const COLOURS = { ok: new THREE.Color("#5fcf8a"), near: new THREE.Color("#e6b43c"), over: new THREE.Color("#e5675f") };
+const RING = new THREE.Color("#8f959b");
+
+// What each part is made of, by the material name the exporter gives it.
+function finish(name: string): THREE.MeshStandardMaterial | null {
+  switch (name) {
+    case "link":     // the cast shell: painted aluminium, satin
+      return new THREE.MeshPhysicalMaterial({ color: "#e8e7e3", roughness: 0.46, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.32 });
+    case "housing":  // the actuator body: anodised, graphite
+      return new THREE.MeshPhysicalMaterial({ color: "#2b2e32", roughness: 0.42, metalness: 0.5, clearcoat: 0.2, clearcoatRoughness: 0.5 });
+    case "flange":   // machined aluminium
+      return new THREE.MeshStandardMaterial({ color: "#c9cdd1", roughness: 0.3, metalness: 1 });
+    case "cap":
+      return new THREE.MeshStandardMaterial({ color: "#1a1b1d", roughness: 0.62, metalness: 0.2 });
+    case "bolts":    // black oxide
+      return new THREE.MeshStandardMaterial({ color: "#2a2a2c", roughness: 0.38, metalness: 0.85 });
+    case "accent":   // a thin brushed ring; only the elbow's takes its verdict colour, on the Actuators step
+      return new THREE.MeshStandardMaterial({ color: RING, roughness: 0.32, metalness: 0.9 });
+    case "rubber":
+      return new THREE.MeshStandardMaterial({ color: "#121213", roughness: 0.92, metalness: 0 });
+  }
+  return null;
+}
 
 // The pose every arm stands in: the upper arm raised, the forearm reaching
 // out and down, the gripper pointing at the table.
 export const POSE: Record<string, number> = {
   shoulder_pan_joint: 0,
-  shoulder_lift_joint: -0.62,
-  elbow_joint: 1.18,
-  wrist_1_joint: 1.0,
-  wrist_2_joint: 0,
+  shoulder_lift_joint: -1.15,
+  elbow_joint: 1.55,
+  wrist_1_joint: 1.1708,     // with the two above, the tool points straight down
+  wrist_2_joint: -Math.PI / 2,
   wrist_3_joint: 0,
 };
+export const view = { az: 0.42, el: 0.13 };   // the overview's camera, rad
 
+const creased = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map<string, Promise<THREE.Group>>();
@@ -39,6 +64,7 @@ export interface ArmView {
   elbowRadius: number;        // m
   shell: THREE.MeshStandardMaterial[];   // the cast housing round the elbow, for X-ray
   elbowAccent: THREE.MeshStandardMaterial[];
+  elbowColour: THREE.Color;
 }
 
 // The cast pieces that close over the elbow actuator.
@@ -60,6 +86,24 @@ export function makeArm(src: THREE.Group, info: Record<string, { axis: number[];
     joints.set(name, { node, axis: new THREE.Vector3(...j.axis).normalize(), rest: node.quaternion.clone() });
   }
   const loadBy = new Map(loads.map((l) => [l.joint, l]));
+  // The files carry no normals (they're smaller without): make them here,
+  // smooth across curved faces and sharp at the machined edges.
+  scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || mesh.geometry.attributes.normal) return;
+    let g = creased.get(mesh.geometry);
+    if (!g) { g = toCreasedNormals(mesh.geometry, THREE.MathUtils.degToRad(35)); creased.set(mesh.geometry, g); }
+    mesh.geometry = g;
+  });
+  const made = new Map<string, THREE.MeshStandardMaterial>();
+  scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const name = (mesh.material as THREE.Material).name;
+    if (!made.has(name)) { const m = finish(name); if (m) { m.name = name; made.set(name, m); } }
+    const m = made.get(name);
+    if (m) mesh.material = m;
+  });
   const shell: THREE.MeshStandardMaterial[] = [];
   const elbowAccent: THREE.MeshStandardMaterial[] = [];
   scene.traverse((o) => {
@@ -72,21 +116,17 @@ export function makeArm(src: THREE.Group, info: Record<string, { axis: number[];
     mesh.material = m;
     shell.push(m);
   });
-  // Rings: each actuator's accent, coloured by the engine's verdict.
+  // The elbow's ring, which turns its verdict's colour on the Actuators step.
+  const elbowLoad = loadBy.get("elbow_joint");
+  const elbowColour = elbowLoad ? COLOURS[verdict(elbowLoad)].clone() : RING.clone();
   scene.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
     const owner = visualOwner(mesh);
-    if (!owner || !/accent/.test(owner.visual)) return;
-    const joint = ACTUATOR_LINK[owner.link];
-    const l = joint ? loadBy.get(joint) : undefined;
-    if (!l) return;
+    if (!owner || !/accent/.test(owner.visual) || ACTUATOR_LINK[owner.link] !== "elbow_joint") return;
     const m = (mesh.material as THREE.MeshStandardMaterial).clone();
-    m.color.copy(COLOURS[verdict(l)]);
-    m.emissive.copy(COLOURS[verdict(l)]).multiplyScalar(0.55);
-    m.roughness = 0.35;
     mesh.material = m;
-    if (joint === "elbow_joint") elbowAccent.push(m);
+    elbowAccent.push(m);
   });
   // The elbow actuator: every visual on the upper arm that isn't the arm itself.
   const upper = byName.get("L__upper_arm_link")!;
@@ -109,7 +149,7 @@ export function makeArm(src: THREE.Group, info: Record<string, { axis: number[];
   box.getSize(size);
   const elbowAxis = new THREE.Vector3(...info.elbow_joint.axis).normalize();
   const elbowRadius = Math.max(size.x, size.z, size.y) / 2;
-  const arm: ArmView = { root, joints, elbowSpin, elbowAxis, elbowRadius, shell, elbowAccent };
+  const arm: ArmView = { root, joints, elbowSpin, elbowAxis, elbowRadius, shell, elbowAccent, elbowColour };
   pose(arm, 0);
   return arm;
 }
@@ -129,7 +169,7 @@ export function pose(arm: ArmView, t: number) {
     const base = POSE[name] ?? 0;
     const breathe = name === "shoulder_lift_joint" ? 0.035 * Math.sin(t * 0.7)
       : name === "elbow_joint" ? -0.05 * Math.sin(t * 0.7 + 0.6)
-      : name === "wrist_1_joint" ? 0.06 * Math.sin(t * 0.7 + 1.1)
+      : name === "wrist_1_joint" ? 0.035 * Math.sin(t * 0.7 + 1.1)
       : name === "shoulder_pan_joint" ? 0.08 * Math.sin(t * 0.35) : 0;
     q.setFromAxisAngle(j.axis, base + breathe);
     j.node.quaternion.copy(j.rest).multiply(q);
@@ -148,6 +188,8 @@ export class Stage {
   carW = 0.55;         // the arm's width, × viewport width
   carH = 0.46;         // its height at most, × viewport height
   centerY = 0.46;      // the arm's centre, × viewport height
+  centerX = 0.5;       // and × viewport width
+  focusY = 0.5;        // where the elbow lands vertically at full zoom, × height
   spin = 0;            // the elbow actuator's turn, rad
   ghost = 0;           // 0 solid, 1 the elbow's housing X-rayed
   private w = 1;
@@ -160,53 +202,49 @@ export class Stage {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.VSMShadowMap;
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.55;
-    const key = new THREE.DirectionalLight("#ffffff", 2.4);
-    key.position.set(-0.8, 3.8, 1.7);
+    this.scene.environmentIntensity = 0.62;
+    // a studio: one big soft key from the front left, a fill, and a light behind for the edges
+    const key = new THREE.DirectionalLight("#ffffff", 2.3);
+    key.position.set(-1.1, 4.2, 1.7);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.left = -1.5; key.shadow.camera.right = 1.5;
-    key.shadow.camera.top = 1.5; key.shadow.camera.bottom = -1.5;
-    key.shadow.radius = 10;
-    key.shadow.bias = -0.0004;
+    key.shadow.mapSize.set(1024, 1024);
+    Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 9 });
+    key.shadow.radius = 9;
+    key.shadow.blurSamples = 16;
+    key.shadow.bias = -0.0005;
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight("#7dd3fc", 2.2);
-    rim.position.set(1.8, 1.2, -2.4);
-    this.scene.add(rim);
-    const fill = new THREE.DirectionalLight("#a5b4fc", 0.35);
-    fill.position.set(2, 0.4, 2);
+    const fill = new THREE.DirectionalLight("#ffffff", 0.45);
+    fill.position.set(2.6, 1.0, 1.8);
     this.scene.add(fill);
-    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.42 }));
+    const back = new THREE.DirectionalLight("#ffffff", 1.7);
+    back.position.set(0.6, 2.4, -3.2);
+    this.scene.add(back);
+    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.6 }));
     this.floor.rotation.x = -Math.PI / 2;
     this.floor.receiveShadow = true;
     this.scene.add(this.floor);
-    // a pool of light on the floor, in the option's colour
+    // the floor the arm stands on: a faint pool of the key's light, fading to black
     const g = document.createElement("canvas");
     g.width = g.height = 256;
     const cx = g.getContext("2d")!;
     const grad = cx.createRadialGradient(128, 128, 0, 128, 128, 128);
     grad.addColorStop(0, "rgba(255,255,255,1)");
-    grad.addColorStop(0.45, "rgba(255,255,255,0.35)");
+    grad.addColorStop(0.5, "rgba(255,255,255,0.4)");
     grad.addColorStop(1, "rgba(255,255,255,0)");
     cx.fillStyle = grad;
     cx.fillRect(0, 0, 256, 256);
-    this.pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(g), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 }));
+    this.pool = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(g), transparent: true, depthWrite: false, color: "#ffffff", opacity: 0.075 }));
     this.pool.rotation.x = -Math.PI / 2;
     this.pool.position.y = 0.001;
     this.scene.add(this.pool);
   }
   private pool: THREE.Mesh;
-
-  /** The floor's pool of light, in an option's colour. */
-  setTint(colour: string) {
-    (this.pool.material as THREE.MeshBasicMaterial).color.set(colour);
-  }
 
   setArm(arm: ArmView) {
     if (this.arm) this.scene.remove(this.arm.root);
@@ -257,26 +295,31 @@ export class Stage {
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
 
-  private place() {
+  private place(t: number) {
     const box = this.armBox;
     const size = new THREE.Vector3(); box.getSize(size);
     const center = new THREE.Vector3(); box.getCenter(center);
     const fov = THREE.MathUtils.degToRad(this.camera.fov);
+    const z = THREE.MathUtils.clamp(this.zoom, 0, 1);
+    // The overview is three-quarter and drifts a little; the zoom swings
+    // round to look straight down the elbow's axis.
+    const k = 1 - THREE.MathUtils.smoothstep(z, 0, 1);
+    const az = view.az * k + 0.05 * Math.sin(t * 0.13) * k;
+    const el = view.el * k + 0.03 * (1 - k);
     // distance at which the arm spans carW of the width and at most carH of the height
-    const visibleW = size.x / this.carW;
-    const distW = visibleW / this.camera.aspect / 2 / Math.tan(fov / 2);
-    const distH = size.y / this.carH / 2 / Math.tan(fov / 2);
+    const projW = Math.abs(size.x * Math.cos(az)) + Math.abs(size.z * Math.sin(az));
+    const distW = projW / this.carW / this.camera.aspect / 2 / Math.tan(fov / 2);
+    const distH = (size.y + size.z * Math.sin(el)) / this.carH / 2 / Math.tan(fov / 2);
     const dist = Math.max(distW, distH);
     const e = this.elbow();
-    const z = THREE.MathUtils.clamp(this.zoom, 0, 1);
     const target = center.clone().lerp(e, z);
     const d = dist / (1 + 1.23 * z + this.push * 2.2);
-    this.camera.position.set(target.x - 0.0 * d, target.y + d * 0.06, target.z + d);
+    this.camera.position.set(target.x + d * Math.sin(az) * Math.cos(el), target.y + d * Math.sin(el), target.z + d * Math.cos(az) * Math.cos(el));
     this.camera.lookAt(target);
-    // where the target sits on screen: the arm's centre at centerY; the
-    // elbow, zoomed, at focusX
-    const sx = THREE.MathUtils.lerp(0.5, this.focusX, z);
-    const sy = THREE.MathUtils.lerp(this.centerY, 0.5, z);
+    // where the target sits on screen: the arm's centre at (centerX, centerY);
+    // the elbow, zoomed, at (focusX, 0.5)
+    const sx = THREE.MathUtils.lerp(this.centerX, this.focusX, z);
+    const sy = THREE.MathUtils.lerp(this.centerY, this.focusY, z);
     this.camera.setViewOffset(this.w, this.h, (0.5 - sx) * this.w, (0.5 - sy) * this.h, this.w, this.h);
     this.camera.updateProjectionMatrix();
   }
@@ -291,9 +334,13 @@ export class Stage {
         m.opacity = 1 - 0.9 * g;
         m.depthWrite = g < 0.4;
       }
-      for (const m of this.arm.elbowAccent) m.emissiveIntensity = 1 + 1.6 * g;
+      for (const m of this.arm.elbowAccent) {
+        m.color.copy(RING).lerp(this.arm.elbowColour, g);
+        m.emissive.copy(this.arm.elbowColour).multiplyScalar(0.35 * g);
+        m.metalness = 0.9 * (1 - g);
+      }
     }
-    this.place();
+    this.place(t);
     this.renderer.render(this.scene, this.camera);
   }
 
