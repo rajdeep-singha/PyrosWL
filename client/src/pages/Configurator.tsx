@@ -105,7 +105,7 @@ export function Configurator() {
       </div>
       <Header />
 
-      <section className="s1" data-el="s1" aria-label="A humanoid, and what it carries">
+      <section className="s1" data-el="s1" aria-label="ANYmal B, and what it carries">
         <div className="hero" data-el="hero">
           <h1>Physical AI needs<br />physical engineering.</h1>
           <p>
@@ -120,7 +120,7 @@ export function Configurator() {
         <div className="carry" data-el="carry">
           <span className="label">What it carries</span>
           <div className="loads" data-el="carryrows" />
-          <p className="hint">A 1.75 m humanoid. Change the load and pyros sizes every joint again.</p>
+          <p className="hint">ANYmal B, from ANYbotics&apos; open model. Load its back and pyros checks every joint in MuJoCo.</p>
         </div>
         <div className="scrollcue" data-el="cue"><span className="label">Scroll</span><i /></div>
       </section>
@@ -130,7 +130,7 @@ export function Configurator() {
           <div className="knee" data-el="knee">
             <span className="label">The knee</span>
             <h2>Choose its actuator</h2>
-            <p>The knee works hardest. pyros loads each part with the robot and its tote, standing and walking, and checks it against the maker's rating.</p>
+            <p>The knee works hardest. pyros stands the robot in MuJoCo with the load on its back, measures the knee, and checks each part against its maker&apos;s rating.</p>
             <div className="opts" data-el="opts" />
           </div>
         </div>
@@ -156,7 +156,7 @@ export function Configurator() {
         <div className="build">
           <div className="left">
             <div className="sum" data-el="sum" />
-            <div className="still"><img data-el="stillimg" alt="The humanoid you configured" /></div>
+            <div className="still"><img data-el="stillimg" alt="ANYmal B as you configured it" /></div>
           </div>
           <div className="specs" data-el="specs" />
         </div>

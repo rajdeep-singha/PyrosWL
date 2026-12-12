@@ -1,18 +1,19 @@
 // Compress the configurator's robot (public/robot/*.glb) in place: welded,
-// deduplicated, quantised and meshopt-compressed. The .glb files come from
-// pyros (site/configurator/humanoid.py in the pyros repo), already decimated
-// to their budgets; run this after it.
+// deduplicated, simplified (the robot's CAD meshes only), quantised and
+// meshopt-compressed. The .glb files come from pyros
+// (site/configurator/anymal.py in the pyros repo); run this after it.
 //
 //   node scripts/optimize-robot.mjs
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { EXTMeshoptCompression, KHRMeshQuantization } from "@gltf-transform/extensions";
-import { dedup, prune, weld, quantize, meshopt } from "@gltf-transform/functions";
-import { MeshoptEncoder } from "meshoptimizer";
+import { dedup, prune, weld, quantize, meshopt, simplify } from "@gltf-transform/functions";
+import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 
 const dir = new URL("../public/robot/", import.meta.url).pathname;
 await MeshoptEncoder.ready;
+await MeshoptSimplifier.ready;
 const io = new NodeIO()
   .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
   .registerDependencies({ "meshopt.encoder": MeshoptEncoder });
@@ -25,7 +26,8 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith(".glb"))) {
   await doc.transform(
     dedup(),
     weld(),
-    prune(),
+    ...(f.startsWith("anymal") ? [simplify({ simplifier: MeshoptSimplifier, ratio: 0.3, error: 0.0008 })] : []),
+    prune({ keepLeaves: true }),
     quantize(),
     meshopt({ encoder: MeshoptEncoder, level: "high" }),
   );

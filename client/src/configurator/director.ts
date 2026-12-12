@@ -6,7 +6,7 @@
 // drives is a pure function of the scroll position, so scrolling back up
 // plays it in reverse. Picking a payload or a knee actuator is a click, and
 // runs a short timed swap.
-import { type Humanoids, type JointLoad, type KneeOption, type Robot, JOINT_LABEL, fmtKg, margin, verdict, verdictText } from "./data";
+import { type Fleet, type JointLoad, type KneeOption, type Robot, JOINT_LABEL, fmtKg, verdict, verdictText } from "./data";
 import { type RobotView, Stage, lightStill, makeRobot, preload, view } from "./stage";
 import { clamp, ease, lerp, logCurve, tween, wait } from "./tween";
 
@@ -47,16 +47,17 @@ export class Director {
   private onResizeBound = () => this.layout();
 
   private root: HTMLElement;
-  private data: Humanoids;
+  private data: Fleet;
   private shots: Shot[];
   private release: Release;
 
-  constructor(root: HTMLElement, data: Humanoids, shots: Shot[], release: Release) {
+  constructor(root: HTMLElement, data: Fleet, shots: Shot[], release: Release) {
     this.root = root; this.data = data; this.shots = shots; this.release = release;
     for (const n of root.querySelectorAll<HTMLElement>("[data-el]")) this.el[n.dataset.el!] = n;
     this.stage = new Stage(this.el.gl as HTMLCanvasElement);
     this.pi = Math.max(0, data.robots.findIndex((r) => r.payload === 10));
-    this.ki = data.robots.map((r) => Math.max(0, r.kneeAlts.findIndex((k) => k.chosen)));
+    // it opens as ANYbotics built it; the knee step offers pyros's pick
+    this.ki = data.robots.map((r) => Math.max(0, r.kneeAlts.findIndex((k) => k.stock)));
   }
 
   // ---------- data
@@ -68,27 +69,18 @@ export class Director {
     let p = this.views.get(key);
     if (!p) {
       const r = this.robot(i), o = this.knee(i, k);
-      p = Promise.all([preload(`/robot/${o.glb}`), preload(`/robot/${r.tote.glb}`)]).then(([src, tote]) =>
-        makeRobot(src, tote, { info: r.jointInfo, pose: this.data.pose, dims: this.data.dims, tote: r.tote, knee: o.knee }));
+      p = Promise.all([preload(`/robot/${o.glb}`), preload(`/robot/${r.payloadBox.glb}`)]).then(([src, box]) =>
+        makeRobot(src, box, { info: r.jointInfo, pose: this.data.pose, dims: this.data.dims, box: r.payloadBox, knee: o.knee, focus: this.data.focus }));
       this.views.set(key, p);
     }
     return p;
   }
 
-  /** The parts to order with the chosen knee: the default list, its knee pair swapped. */
+  /** The drives to order: ANYdrive at the eight hip joints, the chosen part at the four knees. */
   private bom(i = this.pi, k = this.ki[i]) {
-    const r = this.robot(i), o = this.knee(i, k);
-    const base = r.kneeAlts.find((x) => x.chosen)!;
-    const list = r.bom.map((b) => ({ ...b }));
-    if (o.part !== base.part) {
-      const b = list.find((x) => x.part === base.part);
-      if (b) b.qty -= 2;
-      const same = list.find((x) => x.part === o.part);
-      if (same) same.qty += 2; else list.push({ part: o.part, qty: 2 });
-    }
-    const makers = [...new Set([...r.brands, ...r.kneeAlts.map((x) => x.brand)])];
-    const parts = list.filter((b) => b.qty > 0);
-    const brands = makers.filter((m) => parts.some((b) => b.part.startsWith(m)));
+    const o = this.knee(i, k);
+    const parts = o.stock ? [{ part: o.part, qty: 12 }] : [{ part: "ANYbotics ANYdrive", qty: 8 }, { part: o.part, qty: 4 }];
+    const brands = [...new Set(o.stock ? [o.brand] : ["ANYbotics", o.brand])];
     return { parts, brands };
   }
 
@@ -148,17 +140,21 @@ export class Director {
   private paintCarry() {
     this.el.carryrows.querySelectorAll<HTMLElement>(".ld").forEach((b, i) => {
       b.classList.toggle("on", i === this.pi);
-      b.querySelector(".rm")!.textContent = `${fmtKg(this.knee(i).mass)} robot`;
+      const k = this.knee(i).knee;
+      const rm = b.querySelector<HTMLElement>(".rm")!;
+      rm.textContent = `knee ${Math.round(k.load)}%`;
+      rm.style.color = verdict(k) === "ok" ? "" : VCOL[verdict(k)];
     });
   }
 
   private buildKnee() {
     const r = this.robot();
-    const base = this.knee(this.pi, r.kneeAlts.findIndex((k) => k.chosen));
+    const base = this.knee(this.pi, r.kneeAlts.findIndex((k) => k.stock));
     this.el.opts.innerHTML = r.kneeAlts.map((o, i) => {
       const v = verdict(o.knee);
-      const extra = o.chosen ? " · pyros's pick"
-        : ` · ${o.mass > base.mass ? "+" : "−"}${fmtKg(Math.abs(o.mass - base.mass))} robot`;
+      const dm = o.mass - base.mass;
+      const extra = o.stock ? " · as built" : o.chosen ? " · pyros's pick"
+        : Math.abs(dm) < 0.05 ? "" : ` · ${dm > 0 ? "+" : "−"}${fmtKg(Math.abs(dm))} robot`;
       return `<button class="opt${i === this.ki[this.pi] ? " on" : ""}" data-i="${i}">
         <span class="n">${String(i + 1).padStart(2, "0")}</span>
         <span class="pt">${esc(o.part)}</span>
@@ -399,8 +395,8 @@ export class Director {
     try {
       this.fillSpecs();
       const r = this.robot(), o = this.knee();
-      const [src, tote] = await Promise.all([preload(`/robot/${o.glb}`), preload(`/robot/${r.tote.glb}`)]);
-      const copy = makeRobot(src, tote, { info: r.jointInfo, pose: this.data.pose, dims: this.data.dims, tote: r.tote, knee: o.knee });
+      const [src, box] = await Promise.all([preload(`/robot/${o.glb}`), preload(`/robot/${r.payloadBox.glb}`)]);
+      const copy = makeRobot(src, box, { info: r.jointInfo, pose: this.data.pose, dims: this.data.dims, box: r.payloadBox, knee: o.knee, focus: this.data.focus });
       const url = await lightStill(copy, this.tab ? 1000 : 1200, this.tab ? 1200 : 1500);
       const img = this.el.stillimg as HTMLImageElement;
       img.src = url;
@@ -423,38 +419,36 @@ export class Director {
     const has = (l: JointLoad[]) => (l.length > 1 ? "have" : "has");
     const fix = `<button data-fix>Choose another knee</button>`;
     const verdictLine = over.length
-      ? `<p class="verdict"><i style="background:var(--over)"></i>The ${names(over)} can't hold it. ${over.some((j) => j.joint === "knee") ? fix : ""}</p>`
+      ? `<p class="verdict"><i style="background:var(--over)"></i>The ${names(over)} ${over.length > 1 ? "run" : "runs"} over ${over.length > 1 ? "their" : "its"} rating. ${over.some((j) => j.joint === "KFE") ? fix : ""}</p>`
       : near.length
-        ? `<p class="verdict"><i style="background:var(--near)"></i>It holds, but the ${names(near)} ${has(near)} too little margin. ${near.some((j) => j.joint === "knee") ? fix : ""}</p>`
+        ? `<p class="verdict"><i style="background:var(--near)"></i>It holds, but the ${names(near)} ${has(near)} too little margin. ${near.some((j) => j.joint === "KFE") ? fix : ""}</p>`
         : `<p class="verdict"><i style="background:var(--ok)"></i>Every joint holds its load.</p>`;
     this.el.sum.innerHTML = `<span class="label">Your robot</span><h2>Carries ${esc(fmtKg(r.payload))}</h2>
-      <p class="sub">A ${this.data.height} m humanoid, ${esc(fmtKg(o.mass))}, built from ${esc(names2(bom.brands))} actuators.</p>${verdictLine}`;
+      <p class="sub">${esc(this.data.robot)}, ${esc(fmtKg(o.mass))}, on ${esc(names2(bom.brands))} drives.</p>${verdictLine}`;
     this.el.sum.querySelector("[data-fix]")?.addEventListener("click", () => this.go(1));
     const row = (k: string, val: string) => `<div class="rowx"><span>${k}</span><b>${val}</b></div>`;
     const v = verdict(o.knee);
-    const parts = bom.parts.reduce((n, b) => n + b.qty, 0);
     const cta = this.release.live && this.release.primary
       ? `<a class="pill" href="${esc(this.release.primary.file)}">Download pyros</a><a class="textlink" href="/docs">Read the docs</a>`
       : `<form><input type="email" required placeholder="Your email" aria-label="Email" id="cfg-email"><button class="pill" type="submit">Get early access</button></form><span class="msg" data-el="msg"></span>`;
     this.el.specs.innerHTML = `
       <div class="blk"><span class="label">The robot</span>
-        ${row("Height", `${this.data.height} m`)}
+        ${row("Robot", `${esc(this.data.robot)}, ${esc(this.data.maker)}'s open model`)}
         ${row("Mass", esc(fmtKg(o.mass)))}
         ${row("Carries", esc(fmtKg(r.payload)))}
-        ${row("Battery", `${r.battery.toLocaleString("en")} Wh, ${r.runtime} h walking at ${r.speed} m/s`)}
+        ${row("Trot", `${this.data.trot} m/s`)}
         ${row("Knee", `${esc(o.part)} &nbsp;<span style="color:${v === "ok" ? "inherit" : VCOL[v]}">${Math.round(o.knee.load)}%</span>`)}
       </div>
-      <div class="blk"><span class="label">Worst-case torque, % of rating</span>
+      <div class="blk"><span class="label">Torque, worst of four legs, % of rating</span>
         <div class="torque">${js.map((j) => row(JOINT_LABEL[j.joint],
           `<span style="color:${verdict(j) === "ok" ? "inherit" : VCOL[verdict(j)]}">${Math.round(j.load)}%</span>`)).join("")}</div>
       </div>
-      <div class="blk"><span class="label">To build it</span>
-        ${row("Actuators to order", `${parts}, ${bom.parts.length} kinds`)}
-        ${row("Knee margin", `${margin(o.knee) === Infinity ? "–" : `${margin(o.knee).toFixed(2)}×`}`)}
-        ${row("Files", "URDF, ros2_control, Gazebo, BOM")}
+      <div class="blk"><span class="label">Drives to order</span>
+        ${bom.parts.map((b) => row(esc(b.part), `${b.qty}`)).join("")}
+        ${row("Checked in", "MuJoCo, standing with the load")}
       </div>
       <div class="cta">${cta}</div>
-      <p class="note">${held} of ${js.length} joints within pyros's margin. The joints, parts and loads are pyros's own output for this robot; the covers are drawn for this page.</p>`;
+      <p class="note">${held} of ${js.length} joints within pyros's margin. The robot is ${esc(this.data.maker)}'s open ${esc(this.data.robot)} model (MuJoCo Menagerie, BSD-3) in pyros's colours; pyros isn't affiliated with ${esc(this.data.maker)}. Loads: measured standing in MuJoCo, a trot taken as two legs carrying what four did. Ratings: the makers' datasheets.</p>`;
     const form = this.el.specs.querySelector<HTMLFormElement>("form");
     if (form) form.addEventListener("submit", (e) => { e.preventDefault(); this.root.dispatchEvent(new CustomEvent("signup", { detail: form })); });
   }

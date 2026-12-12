@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { type JointInfo, type JointLoad, type Tote, verdict } from "./data";
+import { type Box, type JointInfo, type JointLoad, verdict } from "./data";
 
 const COLOURS = { ok: new THREE.Color("#5fcf8a"), near: new THREE.Color("#e6b43c"), over: new THREE.Color("#e5675f") };
 const RING = new THREE.Color("#8f959b");
@@ -12,10 +12,28 @@ const RING = new THREE.Color("#8f959b");
 // What each part is made of, by the material name the exporter gives it.
 function finish(name: string): THREE.MeshStandardMaterial | null {
   switch (name) {
-    case "shell":    // moulded covers: painted, satin
+    case "shell":    // the body's panels: pyros white, satin
       return new THREE.MeshPhysicalMaterial({ color: "#e4e3df", roughness: 0.4, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.3 });
-    case "dark":     // the waist and neck: graphite
-      return new THREE.MeshPhysicalMaterial({ color: "#1d1f22", roughness: 0.45, metalness: 0.3, clearcoat: 0.25, clearcoatRoughness: 0.5 });
+    case "cover":    // the legs' moulded protectors
+      return new THREE.MeshPhysicalMaterial({ color: "#d6d6d2", roughness: 0.5, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.45 });
+    case "alloy_dark":
+      return new THREE.MeshStandardMaterial({ color: "#7d8288", roughness: 0.4, metalness: 0.7 });
+    case "dark":
+      return new THREE.MeshPhysicalMaterial({ color: "#2a2d31", roughness: 0.45, metalness: 0.4, clearcoat: 0.2, clearcoatRoughness: 0.5 });
+    case "alloy":    // the drives' bodies: bead-blasted aluminium
+      return new THREE.MeshStandardMaterial({ color: "#c4c8cc", roughness: 0.38, metalness: 0.75 });
+    case "accent_sky": // pyros sky, on the drives' caps and the frame's trim
+      return new THREE.MeshPhysicalMaterial({ color: "#7dd3fc", roughness: 0.4, metalness: 0.05, clearcoat: 0.3, clearcoatRoughness: 0.4 });
+    case "copper":
+      return new THREE.MeshStandardMaterial({ color: "#b8734c", roughness: 0.35, metalness: 0.9 });
+    case "estop":
+      return new THREE.MeshStandardMaterial({ color: "#b81f19", roughness: 0.4, metalness: 0 });
+    case "estop_ring":
+      return new THREE.MeshStandardMaterial({ color: "#d9a632", roughness: 0.45, metalness: 0 });
+    case "payload":  // a hard case, graphite
+      return new THREE.MeshStandardMaterial({ color: "#2e3237", roughness: 0.55, metalness: 0.1 });
+    case "payload_lid":
+      return new THREE.MeshStandardMaterial({ color: "#3a3f45", roughness: 0.5, metalness: 0.1 });
     case "visor":    // smoked glass over the cameras
       return new THREE.MeshPhysicalMaterial({ color: "#07080a", roughness: 0.08, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 });
     case "hand":
@@ -40,8 +58,7 @@ function finish(name: string): THREE.MeshStandardMaterial | null {
   return null;
 }
 
-export const view = { az: 0.62, el: 0.06 };   // the overview's camera, rad (0: straight at its front)
-export const FOCUS = "left";                   // the knee the camera goes to: the one nearer it
+export const view = { az: 0.62, el: 0.12 };   // the overview's camera, rad (0: straight at its front)
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -63,8 +80,8 @@ export interface RobotView {
   root: THREE.Group;          // y-up, facing +z, standing on the floor
   joints: Map<string, Joint>;
   pose: Record<string, number>;
-  ankle: THREE.Object3D;
-  ankleHeight: number;
+  foot: THREE.Object3D;       // a foot's centre; the page stands it on the floor
+  footRadius: number;
   knee: THREE.Group;          // the focus knee's actuator, about its own axis
   kneeAxis: THREE.Vector3;
   kneeRadius: number;         // m
@@ -81,10 +98,12 @@ function owner(o: THREE.Object3D): { link: string; visual: string } | null {
   return null;
 }
 
-/** Build the robot from its glTF and its tote: materials, the tote in its hands, the knee ready to turn. */
-export function makeRobot(src: THREE.Group, tote: THREE.Group | null, d: {
-  info: JointInfo; pose: Record<string, number>; dims: Record<string, number>; tote: Tote | null; knee: JointLoad | null;
+/** Build the robot from its glTF and its payload: materials, the case on its back, the knee ready to turn. */
+export function makeRobot(src: THREE.Group, payload: THREE.Group | null, d: {
+  info: JointInfo; pose: Record<string, number>; dims: Record<string, number>; box: Box | null; knee: JointLoad | null;
+  focus: string;
 }): RobotView {
+  const FOCUS = d.focus;
   const scene = src.clone(true);
   const model = new THREE.Group();
   model.rotation.x = -Math.PI / 2;     // URDF z-up to y-up
@@ -94,28 +113,28 @@ export function makeRobot(src: THREE.Group, tote: THREE.Group | null, d: {
   root.add(model);
   const byName = new Map<string, THREE.Object3D>();
   scene.traverse((o) => { byName.set(o.name, o); if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  if (tote && d.tote) {
-    const t = tote.clone(true);
-    t.position.set(d.tote.center[0], d.tote.center[1], d.tote.center[2]);
+  if (payload && d.box) {
+    const t = payload.clone(true);
+    t.position.set(d.box.center[0], d.box.center[1], d.box.center[2]);
     t.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    byName.get("L__torso_link")?.add(t);
+    byName.get("L__base")?.add(t);
   }
   const joints: RobotView["joints"] = new Map();
   for (const [name, j] of Object.entries(d.info)) {
     if (j.type !== "revolute") continue;
     const node = byName.get(`L__${j.child}`);
     if (!node) continue;
-    const kind = name.replace(/^(left|right)_/, "").replace(/_joint$/, "");
+    const kind = name.replace(/^(LF|RF|LH|RH)_/, "");
     joints.set(name, { node, axis: new THREE.Vector3(...j.axis).normalize(), rest: node.quaternion.clone(), kind });
   }
-  // Materials by name, one of each; the actuators' models carry no good
-  // normals, so they get creased ones (smooth on curves, sharp at edges).
+  // Materials by name, one of each; the CAD meshes carry no normals, so
+  // they get creased ones (smooth on curves, sharp at edges).
   const made = new Map<string, THREE.MeshStandardMaterial>();
   const meshes: THREE.Mesh[] = [];
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
   for (const mesh of meshes) {
     const own = owner(mesh);
-    if (own && own.visual.startsWith("act_")) {
+    if (own && !own.visual.startsWith("payload") && (own.visual.startsWith("act_") || !mesh.geometry.attributes.normal)) {
       let g = creased.get(mesh.geometry);
       if (!g) { g = toCreasedNormals(mesh.geometry, THREE.MathUtils.degToRad(35)); creased.set(mesh.geometry, g); }
       mesh.geometry = g;
@@ -128,13 +147,13 @@ export function makeRobot(src: THREE.Group, tote: THREE.Group | null, d: {
     if (m) mesh.material = m;
   }
   // the focus leg's covers, for X-ray; its knee's ring, for the verdict
-  const thighLink = `${FOCUS}_hip_yaw_link`, shankLink = `${FOCUS}_knee_link`;
+  const thighLink = `${FOCUS}_THIGH`, shankLink = `${FOCUS}_SHANK`;
   const shell: THREE.MeshStandardMaterial[] = [];
   const kneeAccent: THREE.MeshStandardMaterial[] = [];
   for (const mesh of meshes) {
     const own = owner(mesh);
     if (!own) continue;
-    if ((own.link === thighLink || own.link === shankLink) && own.visual.startsWith("shell")) {
+    if ((own.link === thighLink || own.link === shankLink) && !own.visual.startsWith("act_")) {
       const m = (mesh.material as THREE.MeshStandardMaterial).clone();
       m.transparent = true;    // always: switching it would recompile the shader mid-move
       mesh.material = m;
@@ -149,7 +168,7 @@ export function makeRobot(src: THREE.Group, tote: THREE.Group | null, d: {
   const kneeColour = d.knee ? COLOURS[verdict(d.knee)].clone() : RING.clone();
   // the knee actuator, gathered to turn about its axis
   const thigh = byName.get(`L__${thighLink}`)!;
-  const kneeJoint = byName.get(`J__${FOCUS}_knee_joint`)!;
+  const kneeJoint = byName.get(`J__${FOCUS}_KFE`)!;
   const knee = new THREE.Group();
   knee.position.copy(kneeJoint.position);
   thigh.add(knee);
@@ -160,8 +179,8 @@ export function makeRobot(src: THREE.Group, tote: THREE.Group | null, d: {
   const size = new THREE.Vector3();
   box.getSize(size);
   const robot: RobotView = {
-    root, joints, pose: d.pose, ankle: byName.get(`L__${FOCUS}_ankle_roll_link`)!, ankleHeight: d.dims.ankle,
-    knee, kneeAxis: new THREE.Vector3(...d.info[`${FOCUS}_knee_joint`].axis).normalize(),
+    root, joints, pose: d.pose, foot: byName.get(`P__${FOCUS}_foot`)!, footRadius: d.dims.foot,
+    knee, kneeAxis: new THREE.Vector3(...d.info[`${FOCUS}_KFE`].axis).normalize(),
     kneeRadius: Math.max(size.x, size.y, size.z) / 2, shell, kneeAccent, kneeColour,
   };
   pose(robot, 0);
@@ -175,15 +194,15 @@ export function pose(r: RobotView, t: number) {
   const b = Math.sin(t * 0.8);
   for (const [name, j] of r.joints) {
     let a = r.pose[name] ?? 0;
-    if (j.kind === "knee") a += 0.03 * b;
-    else if (j.kind === "hip_pitch" || j.kind === "ankle_pitch") a -= 0.015 * b;
-    else if (j.kind === "waist_yaw") a += 0.03 * Math.sin(t * 0.33);
+    const s = Math.sign(a) || 1;
+    if (j.kind === "KFE") a += 0.03 * b * s;
+    else if (j.kind === "HFE") a += 0.015 * b * s;
     q.setFromAxisAngle(j.axis, a);
     j.node.quaternion.copy(j.rest).multiply(q);
   }
   r.root.updateMatrixWorld(true);
-  r.ankle.getWorldPosition(v);
-  r.root.position.y += r.ankleHeight - v.y;
+  r.foot.getWorldPosition(v);
+  r.root.position.y += r.footRadius - v.y;
   r.root.updateMatrixWorld(true);
 }
 
@@ -306,7 +325,7 @@ export class Stage {
     const distH = (size.y + size.z * Math.abs(Math.sin(el))) / this.carH / 2 / Math.tan(fov / 2);
     const dist = Math.max(distW, distH);
     const target = center.clone().lerp(this.focus(), z);
-    const d = dist / (1 + 4.2 * z + this.push * 2.4);
+    const d = dist / (1 + 2.3 * z + this.push * 1.6);
     this.camera.position.set(target.x + d * Math.sin(az) * Math.cos(el), target.y + d * Math.sin(el), target.z + d * Math.cos(az) * Math.cos(el));
     this.camera.lookAt(target);
     const sx = THREE.MathUtils.lerp(this.centerX, this.focusX, z);
