@@ -1,14 +1,14 @@
 import { useEffect, useRef } from "react";
 import "@/configurator/configurator.css";
 import { Director, type Shot } from "@/configurator/director";
-import { loadArms } from "@/configurator/data";
+import { loadRobots } from "@/configurator/data";
 import { Mark } from "@/components/layout/Mark";
 import { release } from "@/release";
 import { detectOS } from "@/lib/os";
 
-const STEPS = ["Payload", "Actuators", "Inside", "Build"];
+const STEPS = ["Payload", "Knee", "Inside", "Build"];
 
-// The IDE, as it looks with an arm open. fx, fy: where the close-up looks.
+// The IDE. fx, fy: where the close-up looks.
 const SHOTS: Shot[] = [
   { img: "/assets/shots/physics.jpg", title: "Torque budget", fx: 0.62, fy: 0.8,
     head: "Every joint, against its rating",
@@ -33,10 +33,10 @@ const Arrow = () => (
   </svg>
 );
 
-function Header({ light }: { light?: boolean }) {
+function Header() {
   return (
-    <header className={`hd${light ? " light" : ""}`}>
-      <a className="brand" href="/"><Mark light={light} /> pyros</a>
+    <header className="hd" data-el="hd">
+      <a className="brand" href="/"><Mark /> pyros</a>
       <nav className="steps" aria-label="Steps">
         {STEPS.map((t, i) => (
           <button key={t} className="step" data-i={i}><span className="num">{String(i + 1).padStart(2, "0")}</span>{t}</button>
@@ -58,9 +58,9 @@ export function Configurator() {
     let dead = false;
     const os = detectOS();
     const primary = os === "windows" ? release.windows[0] : release.linux[0];
-    void loadArms().then((arms) => {
+    void loadRobots().then((data) => {
       if (dead || !ref.current) return;
-      d = new Director(ref.current, arms, SHOTS, { live: release.live, primary: { label: primary.label, file: primary.file } });
+      d = new Director(ref.current, data, SHOTS, { live: release.live, primary: { label: primary.label, file: primary.file } });
       void d.start();
     });
     const root = ref.current!;
@@ -86,15 +86,26 @@ export function Configurator() {
 
   return (
     <div className="cfg" ref={ref}>
-      <section aria-label="Configure an arm">
-        <div className="stage" data-el="stagewrap">
-          <div className="layer back" data-el="back"><canvas data-el="snap" /></div>
-          <div className="layer front" data-el="front"><canvas data-el="gl" /></div>
-          <div className="dip" data-el="dip" />
-          <div className="layer" data-el="stagehit" style={{ zIndex: 3 }} />
+      {/* the stage stays put; the sections scroll over it */}
+      <div className="fixed" aria-hidden="true">
+        <div className="layer back" data-el="back"><canvas data-el="snap" /></div>
+        <div className="layer front" data-el="front"><canvas data-el="gl" /></div>
+        <div className="dip" data-el="dip" />
+        <div className="veil" data-el="veil" />
+        <div className="inside" data-el="inside">
+          <div className="frame" data-el="frame">
+            {SHOTS.map((s, i) => (
+              <div className="shot" key={s.img} style={{ visibility: i === 0 ? "visible" : "hidden" }}>
+                <img src={s.img} alt="" />
+              </div>
+            ))}
+          </div>
+          <div className="shade" />
         </div>
-        <Header />
+      </div>
+      <Header />
 
+      <section className="s1" data-el="s1" aria-label="A humanoid, and what it carries">
         <div className="hero" data-el="hero">
           <h1>Physical AI needs<br />physical engineering.</h1>
           <p>
@@ -106,52 +117,49 @@ export function Configurator() {
             <a className="textlink" href="/docs">Read the docs</a>
           </div>
         </div>
-
-        <div className="ticker" data-el="ticker">
-          <span className="label" data-el="ticklabel">Payload at 0.8 m reach</span>
-          <div className="track" data-el="track" />
+        <div className="carry" data-el="carry">
+          <span className="label">What it carries</span>
+          <div className="loads" data-el="carryrows" />
+          <p className="hint">A 1.75 m humanoid. Change the load and pyros sizes every joint again.</p>
         </div>
-
-        <div className="veil" data-el="veil" />
-        <div className="elbow" data-el="elbow">
-          <span className="label">The elbow</span>
-          <h2>Choose its actuator</h2>
-          <p>pyros loads each one through 400 poses with the payload moving, and checks it against the maker's rating.</p>
-          <div className="opts" data-el="opts" />
-        </div>
-
-        <div className="arrow" data-el="arrow"><Arrow /></div>
-
-        <div className="inside" data-el="inside">
-          <div className="frame" data-el="frame">
-            {SHOTS.map((s, i) => (
-              <div className="shot" key={s.img} style={{ visibility: i === 0 ? "visible" : "hidden" }}>
-                <img src={s.img} alt={`pyros: ${s.title}`} />
-              </div>
-            ))}
-          </div>
-          <div className="shade" />
-        </div>
-        <div className="incopy" data-el="incopy">
-          <span className="label">Inside pyros</span>
-          <h2 data-el="inhead" />
-          <p data-el="intext" />
-          <div className="dashes" data-el="dashes">{SHOTS.map((s) => <i key={s.img} />)}</div>
-          <div className="feats" data-el="feats">
-            {SHOTS.map((s, i) => (
-              <button className="feat" key={s.img} data-i={i}><span className="num">{String(i + 1).padStart(2, "0")}</span>{s.title}</button>
-            ))}
-          </div>
-        </div>
-
-        <button className="ghostbtn next" data-next><span data-el="nextlabel">Next: Actuators</span> <Arrow /></button>
+        <div className="scrollcue" data-el="cue"><span className="label">Scroll</span><i /></div>
       </section>
 
-      <section className="lightp" data-el="lightp" aria-label="Your arm">
-        <Header light />
-        <div className="sum" data-el="sum" />
-        <div className="still" data-el="still"><img data-el="stillimg" alt="The arm you configured" /></div>
-        <div className="specs" data-el="specs" />
+      <section className="s2" data-el="s2" aria-label="The knee">
+        <div className="pin">
+          <div className="knee" data-el="knee">
+            <span className="label">The knee</span>
+            <h2>Choose its actuator</h2>
+            <p>The knee works hardest. pyros loads each part with the robot and its tote, standing and walking, and checks it against the maker's rating.</p>
+            <div className="opts" data-el="opts" />
+          </div>
+        </div>
+      </section>
+
+      <section className="s3" data-el="s3" aria-label="Inside pyros">
+        <div className="pin">
+          <div className="incopy">
+            <span className="label">Inside pyros</span>
+            <h2 data-el="inhead">{SHOTS[0].head}</h2>
+            <p data-el="intext">{SHOTS[0].text}</p>
+            <div className="dashes" data-el="dashes">{SHOTS.map((s, i) => <i key={s.img} className={i === 0 ? "on" : ""} />)}</div>
+            <div className="feats" data-el="feats">
+              {SHOTS.map((s, i) => (
+                <button className={`feat${i === 0 ? " on" : ""}`} key={s.img} data-i={i}><span className="num">{String(i + 1).padStart(2, "0")}</span>{s.title}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="s4" data-el="s4" aria-label="Your robot">
+        <div className="build">
+          <div className="left">
+            <div className="sum" data-el="sum" />
+            <div className="still"><img data-el="stillimg" alt="The humanoid you configured" /></div>
+          </div>
+          <div className="specs" data-el="specs" />
+        </div>
       </section>
     </div>
   );

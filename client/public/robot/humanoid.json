@@ -1,0 +1,3361 @@
+{
+ "height": 1.75,
+ "holdMargin": 1.25,
+ "pose": {
+  "left_hip_pitch_joint": -0.24,
+  "left_knee_joint": 0.48,
+  "left_ankle_pitch_joint": -0.24,
+  "right_hip_pitch_joint": -0.24,
+  "right_knee_joint": 0.48,
+  "right_ankle_pitch_joint": -0.24,
+  "left_shoulder_pitch_joint": -0.32,
+  "left_shoulder_roll_joint": -0.06,
+  "left_elbow_joint": -1.22,
+  "right_shoulder_pitch_joint": -0.32,
+  "right_shoulder_roll_joint": 0.06,
+  "right_elbow_joint": -1.22
+ },
+ "dims": {
+  "thigh": 0.4287,
+  "shank": 0.4305,
+  "ankle": 0.0683,
+  "foot": 0.266,
+  "foot_w": 0.0963,
+  "hips": 0.21,
+  "shoulders": 0.4533,
+  "upper_arm": 0.3255,
+  "forearm": 0.2555,
+  "torso": 0.504,
+  "pelvis": 0.105
+ },
+ "robots": [
+  {
+   "id": "2kg",
+   "payload": 2.0,
+   "mass": 38.07,
+   "battery": 952,
+   "runtime": 2.0,
+   "speed": 1.0,
+   "glb": "humanoid-1.glb",
+   "tote": {
+    "glb": "tote-2kg.glb",
+    "center": [
+     0.4072,
+     0.0,
+     0.1348
+    ],
+    "half": [
+     0.1,
+     0.1843,
+     0.055
+    ]
+   },
+   "jointInfo": {
+    "left_hip_pitch_joint": {
+     "type": "revolute",
+     "child": "left_hip_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 1.5
+    },
+    "left_hip_roll_joint": {
+     "type": "revolute",
+     "child": "left_hip_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.4,
+     "upper": 0.5
+    },
+    "left_hip_yaw_joint": {
+     "type": "revolute",
+     "child": "left_hip_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -0.8,
+     "upper": 0.8
+    },
+    "left_knee_joint": {
+     "type": "revolute",
+     "child": "left_knee_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": 0.0,
+     "upper": 2.6
+    },
+    "left_ankle_pitch_joint": {
+     "type": "revolute",
+     "child": "left_ankle_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -0.9,
+     "upper": 0.6
+    },
+    "left_ankle_roll_joint": {
+     "type": "revolute",
+     "child": "left_ankle_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.3,
+     "upper": 0.3
+    },
+    "right_hip_pitch_joint": {
+     "type": "revolute",
+     "child": "right_hip_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 1.5
+    },
+    "right_hip_roll_joint": {
+     "type": "revolute",
+     "child": "right_hip_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.5,
+     "upper": 0.4
+    },
+    "right_hip_yaw_joint": {
+     "type": "revolute",
+     "child": "right_hip_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -0.8,
+     "upper": 0.8
+    },
+    "right_knee_joint": {
+     "type": "revolute",
+     "child": "right_knee_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": 0.0,
+     "upper": 2.6
+    },
+    "right_ankle_pitch_joint": {
+     "type": "revolute",
+     "child": "right_ankle_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -0.9,
+     "upper": 0.6
+    },
+    "right_ankle_roll_joint": {
+     "type": "revolute",
+     "child": "right_ankle_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.3,
+     "upper": 0.3
+    },
+    "waist_yaw_joint": {
+     "type": "revolute",
+     "child": "torso_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -2.6,
+     "upper": 2.6
+    },
+    "left_shoulder_pitch_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -3.0,
+     "upper": 1.0
+    },
+    "left_shoulder_roll_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.2,
+     "upper": 2.5
+    },
+    "left_shoulder_yaw_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -1.5,
+     "upper": 1.5
+    },
+    "left_elbow_joint": {
+     "type": "revolute",
+     "child": "left_elbow_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.6,
+     "upper": 0.2
+    },
+    "right_shoulder_pitch_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -3.0,
+     "upper": 1.0
+    },
+    "right_shoulder_roll_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 0.2
+    },
+    "right_shoulder_yaw_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -1.5,
+     "upper": 1.5
+    },
+    "right_elbow_joint": {
+     "type": "revolute",
+     "child": "right_elbow_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.6,
+     "upper": 0.2
+    }
+   },
+   "joints": [
+    {
+     "joint": "hip_pitch",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 25.05,
+     "moving": 126.78,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 39.6
+    },
+    {
+     "joint": "hip_roll",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 39.21,
+     "moving": 73.52,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 81.7
+    },
+    {
+     "joint": "hip_yaw",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 5.88,
+     "moving": 11.03,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 65.4
+    },
+    {
+     "joint": "knee",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 50.1,
+     "moving": 158.48,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 58.9
+    },
+    {
+     "joint": "ankle_pitch",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 19.61,
+     "moving": 73.52,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 61.3
+    },
+    {
+     "joint": "ankle_roll",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 9.8,
+     "moving": 36.76,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 30.6
+    },
+    {
+     "joint": "waist_yaw",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 5.88,
+     "moving": 11.03,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 65.4
+    },
+    {
+     "joint": "shoulder_pitch",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 8.74,
+     "moving": 15.29,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 97.1
+    },
+    {
+     "joint": "shoulder_roll",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 8.74,
+     "moving": 15.29,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 97.1
+    },
+    {
+     "joint": "shoulder_yaw",
+     "part": "CubeMars AK60-6 V3.0 KV80",
+     "brand": "CubeMars",
+     "mass": 0.38,
+     "holding": 2.62,
+     "moving": 4.59,
+     "continuous": 3.0,
+     "peak": 9.0,
+     "load": 87.4
+    },
+    {
+     "joint": "elbow",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 3.03,
+     "moving": 5.31,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 33.7
+    }
+   ],
+   "brands": [
+    "CubeMars",
+    "MyActuator"
+   ],
+   "bom": [
+    {
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "qty": 4
+    },
+    {
+     "part": "CubeMars AK80-64 KV80",
+     "qty": 6
+    },
+    {
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "qty": 9
+    },
+    {
+     "part": "CubeMars AK60-6 V3.0 KV80",
+     "qty": 2
+    }
+   ],
+   "kneeAlts": [
+    {
+     "part": "CubeMars AK80-64 KV80",
+     "id": "cubemars-ak80-64",
+     "brand": "CubeMars",
+     "glb": "humanoid-0.glb",
+     "chosen": false,
+     "mass": 33.62,
+     "partMass": 0.85,
+     "voltage": 48,
+     "knee": {
+      "joint": "knee",
+      "part": "CubeMars AK80-64 KV80",
+      "brand": "CubeMars",
+      "mass": 0.85,
+      "holding": 44.24,
+      "moving": 139.96,
+      "continuous": 48.0,
+      "peak": 120.0,
+      "load": 116.6
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 22.12,
+       "moving": 111.96,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 35.0
+      },
+      {
+       "joint": "hip_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 34.63,
+       "moving": 64.93,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 72.1
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 5.19,
+       "moving": 9.74,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 57.7
+      },
+      {
+       "joint": "knee",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 44.24,
+       "moving": 139.96,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 116.6
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 17.32,
+       "moving": 64.93,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 54.1
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 8.66,
+       "moving": 32.47,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 27.1
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 5.19,
+       "moving": 9.74,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 57.7
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 8.74,
+       "moving": 15.29,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 97.1
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 8.74,
+       "moving": 15.29,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 97.1
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "CubeMars AK60-6 V3.0 KV80",
+       "brand": "CubeMars",
+       "mass": 0.38,
+       "holding": 2.62,
+       "moving": 4.59,
+       "continuous": 3.0,
+       "peak": 9.0,
+       "load": 87.4
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 3.03,
+       "moving": 5.31,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 33.7
+      }
+     ]
+    },
+    {
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "id": "myactuator-rmd-x12-320",
+     "brand": "MyActuator",
+     "glb": "humanoid-1.glb",
+     "chosen": true,
+     "mass": 38.07,
+     "partMass": 2.37,
+     "voltage": 48,
+     "knee": {
+      "joint": "knee",
+      "part": "MyActuator RMD-X12-320 (1:20)",
+      "brand": "MyActuator",
+      "mass": 2.37,
+      "holding": 50.1,
+      "moving": 158.48,
+      "continuous": 85.0,
+      "peak": 320.0,
+      "load": 58.9
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 25.05,
+       "moving": 126.78,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 39.6
+      },
+      {
+       "joint": "hip_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 39.21,
+       "moving": 73.52,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 81.7
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 5.88,
+       "moving": 11.03,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 65.4
+      },
+      {
+       "joint": "knee",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 50.1,
+       "moving": 158.48,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 58.9
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 19.61,
+       "moving": 73.52,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 61.3
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 9.8,
+       "moving": 36.76,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 30.6
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 5.88,
+       "moving": 11.03,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 65.4
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 8.74,
+       "moving": 15.29,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 97.1
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 8.74,
+       "moving": 15.29,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 97.1
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "CubeMars AK60-6 V3.0 KV80",
+       "brand": "CubeMars",
+       "mass": 0.38,
+       "holding": 2.62,
+       "moving": 4.59,
+       "continuous": 3.0,
+       "peak": 9.0,
+       "load": 87.4
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 3.03,
+       "moving": 5.31,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 33.7
+      }
+     ]
+    },
+    {
+     "part": "Harmonic Drive SHA32A-51-SG",
+     "id": "hd-sha32a-51-sg",
+     "brand": "Harmonic Drive",
+     "glb": "humanoid-2.glb",
+     "chosen": false,
+     "mass": 48.4,
+     "partMass": 5.9,
+     "voltage": 200,
+     "knee": {
+      "joint": "knee",
+      "part": "Harmonic Drive SHA32A-51-SG",
+      "brand": "Harmonic Drive",
+      "mass": 5.9,
+      "holding": 63.7,
+      "moving": 201.48,
+      "continuous": 92.0,
+      "peak": 281.0,
+      "load": 71.7
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 31.85,
+       "moving": 161.19,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 50.4
+      },
+      {
+       "joint": "hip_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 49.85,
+       "moving": 93.48,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 103.9
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 7.48,
+       "moving": 14.02,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 83.1
+      },
+      {
+       "joint": "knee",
+       "part": "Harmonic Drive SHA32A-51-SG",
+       "brand": "Harmonic Drive",
+       "mass": 5.9,
+       "holding": 63.7,
+       "moving": 201.48,
+       "continuous": 92.0,
+       "peak": 281.0,
+       "load": 71.7
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 24.93,
+       "moving": 93.48,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 77.9
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 12.46,
+       "moving": 46.74,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 38.9
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 7.48,
+       "moving": 14.02,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 83.1
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 8.74,
+       "moving": 15.29,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 97.1
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 8.74,
+       "moving": 15.29,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 97.1
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "CubeMars AK60-6 V3.0 KV80",
+       "brand": "CubeMars",
+       "mass": 0.38,
+       "holding": 2.62,
+       "moving": 4.59,
+       "continuous": 3.0,
+       "peak": 9.0,
+       "load": 87.4
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 3.03,
+       "moving": 5.31,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 33.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "5kg",
+   "payload": 5.0,
+   "mass": 40.5,
+   "battery": 1012,
+   "runtime": 2.0,
+   "speed": 1.0,
+   "glb": "humanoid-4.glb",
+   "tote": {
+    "glb": "tote-5kg.glb",
+    "center": [
+     0.4072,
+     0.0,
+     0.1348
+    ],
+    "half": [
+     0.12,
+     0.1843,
+     0.07
+    ]
+   },
+   "jointInfo": {
+    "left_hip_pitch_joint": {
+     "type": "revolute",
+     "child": "left_hip_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 1.5
+    },
+    "left_hip_roll_joint": {
+     "type": "revolute",
+     "child": "left_hip_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.4,
+     "upper": 0.5
+    },
+    "left_hip_yaw_joint": {
+     "type": "revolute",
+     "child": "left_hip_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -0.8,
+     "upper": 0.8
+    },
+    "left_knee_joint": {
+     "type": "revolute",
+     "child": "left_knee_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": 0.0,
+     "upper": 2.6
+    },
+    "left_ankle_pitch_joint": {
+     "type": "revolute",
+     "child": "left_ankle_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -0.9,
+     "upper": 0.6
+    },
+    "left_ankle_roll_joint": {
+     "type": "revolute",
+     "child": "left_ankle_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.3,
+     "upper": 0.3
+    },
+    "right_hip_pitch_joint": {
+     "type": "revolute",
+     "child": "right_hip_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 1.5
+    },
+    "right_hip_roll_joint": {
+     "type": "revolute",
+     "child": "right_hip_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.5,
+     "upper": 0.4
+    },
+    "right_hip_yaw_joint": {
+     "type": "revolute",
+     "child": "right_hip_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -0.8,
+     "upper": 0.8
+    },
+    "right_knee_joint": {
+     "type": "revolute",
+     "child": "right_knee_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": 0.0,
+     "upper": 2.6
+    },
+    "right_ankle_pitch_joint": {
+     "type": "revolute",
+     "child": "right_ankle_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -0.9,
+     "upper": 0.6
+    },
+    "right_ankle_roll_joint": {
+     "type": "revolute",
+     "child": "right_ankle_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.3,
+     "upper": 0.3
+    },
+    "waist_yaw_joint": {
+     "type": "revolute",
+     "child": "torso_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -2.6,
+     "upper": 2.6
+    },
+    "left_shoulder_pitch_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -3.0,
+     "upper": 1.0
+    },
+    "left_shoulder_roll_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.2,
+     "upper": 2.5
+    },
+    "left_shoulder_yaw_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -1.5,
+     "upper": 1.5
+    },
+    "left_elbow_joint": {
+     "type": "revolute",
+     "child": "left_elbow_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.6,
+     "upper": 0.2
+    },
+    "right_shoulder_pitch_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -3.0,
+     "upper": 1.0
+    },
+    "right_shoulder_roll_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 0.2
+    },
+    "right_shoulder_yaw_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -1.5,
+     "upper": 1.5
+    },
+    "right_elbow_joint": {
+     "type": "revolute",
+     "child": "right_elbow_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.6,
+     "upper": 0.2
+    }
+   },
+   "joints": [
+    {
+     "joint": "hip_pitch",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 26.65,
+     "moving": 134.87,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 42.1
+    },
+    {
+     "joint": "hip_roll",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 41.72,
+     "moving": 78.22,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 86.9
+    },
+    {
+     "joint": "hip_yaw",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 6.26,
+     "moving": 11.73,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 69.5
+    },
+    {
+     "joint": "knee",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 53.3,
+     "moving": 168.59,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 62.7
+    },
+    {
+     "joint": "ankle_pitch",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 20.86,
+     "moving": 78.22,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 65.2
+    },
+    {
+     "joint": "ankle_roll",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 10.43,
+     "moving": 39.11,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 32.6
+    },
+    {
+     "joint": "waist_yaw",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 6.26,
+     "moving": 11.73,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 69.5
+    },
+    {
+     "joint": "shoulder_pitch",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 17.29,
+     "moving": 30.25,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 36.0
+    },
+    {
+     "joint": "shoulder_roll",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 17.29,
+     "moving": 30.25,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 36.0
+    },
+    {
+     "joint": "shoulder_yaw",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 5.19,
+     "moving": 9.08,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 57.6
+    },
+    {
+     "joint": "elbow",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 6.79,
+     "moving": 11.89,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 75.5
+    }
+   ],
+   "brands": [
+    "CubeMars",
+    "MyActuator"
+   ],
+   "bom": [
+    {
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "qty": 4
+    },
+    {
+     "part": "CubeMars AK80-64 KV80",
+     "qty": 10
+    },
+    {
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "qty": 7
+    }
+   ],
+   "kneeAlts": [
+    {
+     "part": "CubeMars AK80-64 KV80",
+     "id": "cubemars-ak80-64",
+     "brand": "CubeMars",
+     "glb": "humanoid-3.glb",
+     "chosen": false,
+     "mass": 36.05,
+     "partMass": 0.85,
+     "voltage": 48,
+     "knee": {
+      "joint": "knee",
+      "part": "CubeMars AK80-64 KV80",
+      "brand": "CubeMars",
+      "mass": 0.85,
+      "holding": 47.44,
+      "moving": 150.07,
+      "continuous": 48.0,
+      "peak": 120.0,
+      "load": 125.1
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 23.72,
+       "moving": 120.05,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 37.5
+      },
+      {
+       "joint": "hip_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 37.13,
+       "moving": 69.62,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 77.4
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 5.57,
+       "moving": 10.44,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 61.9
+      },
+      {
+       "joint": "knee",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 47.44,
+       "moving": 150.07,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 125.1
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 18.57,
+       "moving": 69.62,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 58.0
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 9.28,
+       "moving": 34.81,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 29.0
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 5.57,
+       "moving": 10.44,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 61.9
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 17.29,
+       "moving": 30.25,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 36.0
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 17.29,
+       "moving": 30.25,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 36.0
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 5.19,
+       "moving": 9.08,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 57.6
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 6.79,
+       "moving": 11.89,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 75.5
+      }
+     ]
+    },
+    {
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "id": "myactuator-rmd-x12-320",
+     "brand": "MyActuator",
+     "glb": "humanoid-4.glb",
+     "chosen": true,
+     "mass": 40.5,
+     "partMass": 2.37,
+     "voltage": 48,
+     "knee": {
+      "joint": "knee",
+      "part": "MyActuator RMD-X12-320 (1:20)",
+      "brand": "MyActuator",
+      "mass": 2.37,
+      "holding": 53.3,
+      "moving": 168.59,
+      "continuous": 85.0,
+      "peak": 320.0,
+      "load": 62.7
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 26.65,
+       "moving": 134.87,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 42.1
+      },
+      {
+       "joint": "hip_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 41.72,
+       "moving": 78.22,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 86.9
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 6.26,
+       "moving": 11.73,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 69.5
+      },
+      {
+       "joint": "knee",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 53.3,
+       "moving": 168.59,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 62.7
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 20.86,
+       "moving": 78.22,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 65.2
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 10.43,
+       "moving": 39.11,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 32.6
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 6.26,
+       "moving": 11.73,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 69.5
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 17.29,
+       "moving": 30.25,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 36.0
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 17.29,
+       "moving": 30.25,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 36.0
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 5.19,
+       "moving": 9.08,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 57.6
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 6.79,
+       "moving": 11.89,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 75.5
+      }
+     ]
+    },
+    {
+     "part": "Harmonic Drive SHA32A-51-SG",
+     "id": "hd-sha32a-51-sg",
+     "brand": "Harmonic Drive",
+     "glb": "humanoid-5.glb",
+     "chosen": false,
+     "mass": 50.83,
+     "partMass": 5.9,
+     "voltage": 200,
+     "knee": {
+      "joint": "knee",
+      "part": "Harmonic Drive SHA32A-51-SG",
+      "brand": "Harmonic Drive",
+      "mass": 5.9,
+      "holding": 66.89,
+      "moving": 211.6,
+      "continuous": 92.0,
+      "peak": 281.0,
+      "load": 75.3
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 33.45,
+       "moving": 169.28,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 52.9
+      },
+      {
+       "joint": "hip_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 52.36,
+       "moving": 98.17,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 109.1
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 7.85,
+       "moving": 14.73,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 87.3
+      },
+      {
+       "joint": "knee",
+       "part": "Harmonic Drive SHA32A-51-SG",
+       "brand": "Harmonic Drive",
+       "mass": 5.9,
+       "holding": 66.89,
+       "moving": 211.6,
+       "continuous": 92.0,
+       "peak": 281.0,
+       "load": 75.3
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 26.18,
+       "moving": 98.17,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 81.8
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 13.09,
+       "moving": 49.08,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 40.9
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 7.85,
+       "moving": 14.73,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 87.3
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 17.29,
+       "moving": 30.25,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 36.0
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 17.29,
+       "moving": 30.25,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 36.0
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 5.19,
+       "moving": 9.08,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 57.6
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 6.79,
+       "moving": 11.89,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 75.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "10kg",
+   "payload": 10.0,
+   "mass": 46.64,
+   "battery": 1166,
+   "runtime": 2.0,
+   "speed": 1.0,
+   "glb": "humanoid-7.glb",
+   "tote": {
+    "glb": "tote-10kg.glb",
+    "center": [
+     0.4072,
+     0.0,
+     0.1348
+    ],
+    "half": [
+     0.145,
+     0.1843,
+     0.09
+    ]
+   },
+   "jointInfo": {
+    "left_hip_pitch_joint": {
+     "type": "revolute",
+     "child": "left_hip_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 1.5
+    },
+    "left_hip_roll_joint": {
+     "type": "revolute",
+     "child": "left_hip_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.4,
+     "upper": 0.5
+    },
+    "left_hip_yaw_joint": {
+     "type": "revolute",
+     "child": "left_hip_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -0.8,
+     "upper": 0.8
+    },
+    "left_knee_joint": {
+     "type": "revolute",
+     "child": "left_knee_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": 0.0,
+     "upper": 2.6
+    },
+    "left_ankle_pitch_joint": {
+     "type": "revolute",
+     "child": "left_ankle_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -0.9,
+     "upper": 0.6
+    },
+    "left_ankle_roll_joint": {
+     "type": "revolute",
+     "child": "left_ankle_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.3,
+     "upper": 0.3
+    },
+    "right_hip_pitch_joint": {
+     "type": "revolute",
+     "child": "right_hip_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 1.5
+    },
+    "right_hip_roll_joint": {
+     "type": "revolute",
+     "child": "right_hip_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.5,
+     "upper": 0.4
+    },
+    "right_hip_yaw_joint": {
+     "type": "revolute",
+     "child": "right_hip_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -0.8,
+     "upper": 0.8
+    },
+    "right_knee_joint": {
+     "type": "revolute",
+     "child": "right_knee_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": 0.0,
+     "upper": 2.6
+    },
+    "right_ankle_pitch_joint": {
+     "type": "revolute",
+     "child": "right_ankle_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -0.9,
+     "upper": 0.6
+    },
+    "right_ankle_roll_joint": {
+     "type": "revolute",
+     "child": "right_ankle_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.3,
+     "upper": 0.3
+    },
+    "waist_yaw_joint": {
+     "type": "revolute",
+     "child": "torso_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -2.6,
+     "upper": 2.6
+    },
+    "left_shoulder_pitch_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -3.0,
+     "upper": 1.0
+    },
+    "left_shoulder_roll_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.2,
+     "upper": 2.5
+    },
+    "left_shoulder_yaw_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -1.5,
+     "upper": 1.5
+    },
+    "left_elbow_joint": {
+     "type": "revolute",
+     "child": "left_elbow_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.6,
+     "upper": 0.2
+    },
+    "right_shoulder_pitch_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -3.0,
+     "upper": 1.0
+    },
+    "right_shoulder_roll_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 0.2
+    },
+    "right_shoulder_yaw_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -1.5,
+     "upper": 1.5
+    },
+    "right_elbow_joint": {
+     "type": "revolute",
+     "child": "right_elbow_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.6,
+     "upper": 0.2
+    }
+   },
+   "joints": [
+    {
+     "joint": "hip_pitch",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 30.69,
+     "moving": 155.34,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 48.5
+    },
+    {
+     "joint": "hip_roll",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 48.05,
+     "moving": 90.09,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 56.5
+    },
+    {
+     "joint": "hip_yaw",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 7.21,
+     "moving": 13.51,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 80.1
+    },
+    {
+     "joint": "knee",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 61.39,
+     "moving": 194.18,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 72.2
+    },
+    {
+     "joint": "ankle_pitch",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 24.02,
+     "moving": 90.09,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 75.1
+    },
+    {
+     "joint": "ankle_roll",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 12.01,
+     "moving": 45.04,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 37.5
+    },
+    {
+     "joint": "waist_yaw",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 7.21,
+     "moving": 13.51,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 80.1
+    },
+    {
+     "joint": "shoulder_pitch",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 32.56,
+     "moving": 56.98,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 67.8
+    },
+    {
+     "joint": "shoulder_roll",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 32.56,
+     "moving": 56.98,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 67.8
+    },
+    {
+     "joint": "shoulder_yaw",
+     "part": "MyActuator RMD-X8 Pro V2 (1:9)",
+     "brand": "MyActuator",
+     "mass": 0.71,
+     "holding": 9.77,
+     "moving": 17.09,
+     "continuous": 13.0,
+     "peak": 25.0,
+     "load": 75.1
+    },
+    {
+     "joint": "elbow",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 13.06,
+     "moving": 22.86,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 27.2
+    }
+   ],
+   "brands": [
+    "CubeMars",
+    "MyActuator"
+   ],
+   "bom": [
+    {
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "qty": 6
+    },
+    {
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "qty": 3
+    },
+    {
+     "part": "CubeMars AK80-64 KV80",
+     "qty": 10
+    },
+    {
+     "part": "MyActuator RMD-X8 Pro V2 (1:9)",
+     "qty": 2
+    }
+   ],
+   "kneeAlts": [
+    {
+     "part": "CubeMars AK80-64 KV80",
+     "id": "cubemars-ak80-64",
+     "brand": "CubeMars",
+     "glb": "humanoid-6.glb",
+     "chosen": false,
+     "mass": 42.2,
+     "partMass": 0.85,
+     "voltage": 48,
+     "knee": {
+      "joint": "knee",
+      "part": "CubeMars AK80-64 KV80",
+      "brand": "CubeMars",
+      "mass": 0.85,
+      "holding": 55.53,
+      "moving": 175.65,
+      "continuous": 48.0,
+      "peak": 120.0,
+      "load": 146.4
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 27.77,
+       "moving": 140.52,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 43.9
+      },
+      {
+       "joint": "hip_roll",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 43.46,
+       "moving": 81.49,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 51.1
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 6.52,
+       "moving": 12.22,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 72.4
+      },
+      {
+       "joint": "knee",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 55.53,
+       "moving": 175.65,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 146.4
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 21.73,
+       "moving": 81.49,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 67.9
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 10.87,
+       "moving": 40.75,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 34.0
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 6.52,
+       "moving": 12.22,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 72.4
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 32.56,
+       "moving": 56.98,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 67.8
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 32.56,
+       "moving": 56.98,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 67.8
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "MyActuator RMD-X8 Pro V2 (1:9)",
+       "brand": "MyActuator",
+       "mass": 0.71,
+       "holding": 9.77,
+       "moving": 17.09,
+       "continuous": 13.0,
+       "peak": 25.0,
+       "load": 75.1
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 13.06,
+       "moving": 22.86,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 27.2
+      }
+     ]
+    },
+    {
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "id": "myactuator-rmd-x12-320",
+     "brand": "MyActuator",
+     "glb": "humanoid-7.glb",
+     "chosen": true,
+     "mass": 46.64,
+     "partMass": 2.37,
+     "voltage": 48,
+     "knee": {
+      "joint": "knee",
+      "part": "MyActuator RMD-X12-320 (1:20)",
+      "brand": "MyActuator",
+      "mass": 2.37,
+      "holding": 61.39,
+      "moving": 194.18,
+      "continuous": 85.0,
+      "peak": 320.0,
+      "load": 72.2
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 30.69,
+       "moving": 155.34,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 48.5
+      },
+      {
+       "joint": "hip_roll",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 48.05,
+       "moving": 90.09,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 56.5
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 7.21,
+       "moving": 13.51,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 80.1
+      },
+      {
+       "joint": "knee",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 61.39,
+       "moving": 194.18,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 72.2
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 24.02,
+       "moving": 90.09,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 75.1
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 12.01,
+       "moving": 45.04,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 37.5
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 7.21,
+       "moving": 13.51,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 80.1
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 32.56,
+       "moving": 56.98,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 67.8
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 32.56,
+       "moving": 56.98,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 67.8
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "MyActuator RMD-X8 Pro V2 (1:9)",
+       "brand": "MyActuator",
+       "mass": 0.71,
+       "holding": 9.77,
+       "moving": 17.09,
+       "continuous": 13.0,
+       "peak": 25.0,
+       "load": 75.1
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 13.06,
+       "moving": 22.86,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 27.2
+      }
+     ]
+    },
+    {
+     "part": "Harmonic Drive SHA32A-51-SG",
+     "id": "hd-sha32a-51-sg",
+     "brand": "Harmonic Drive",
+     "glb": "humanoid-8.glb",
+     "chosen": false,
+     "mass": 56.98,
+     "partMass": 5.9,
+     "voltage": 200,
+     "knee": {
+      "joint": "knee",
+      "part": "Harmonic Drive SHA32A-51-SG",
+      "brand": "Harmonic Drive",
+      "mass": 5.9,
+      "holding": 74.98,
+      "moving": 237.18,
+      "continuous": 92.0,
+      "peak": 281.0,
+      "load": 84.4
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 37.49,
+       "moving": 189.75,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 59.3
+      },
+      {
+       "joint": "hip_roll",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 58.69,
+       "moving": 110.04,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 69.0
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 8.8,
+       "moving": 16.51,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 97.8
+      },
+      {
+       "joint": "knee",
+       "part": "Harmonic Drive SHA32A-51-SG",
+       "brand": "Harmonic Drive",
+       "mass": 5.9,
+       "holding": 74.98,
+       "moving": 237.18,
+       "continuous": 92.0,
+       "peak": 281.0,
+       "load": 84.4
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 29.34,
+       "moving": 110.04,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 91.7
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 14.67,
+       "moving": 55.02,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 45.9
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 8.8,
+       "moving": 16.51,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 97.8
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 32.56,
+       "moving": 56.98,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 67.8
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 32.56,
+       "moving": 56.98,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 67.8
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "MyActuator RMD-X8 Pro V2 (1:9)",
+       "brand": "MyActuator",
+       "mass": 0.71,
+       "holding": 9.77,
+       "moving": 17.09,
+       "continuous": 13.0,
+       "peak": 25.0,
+       "load": 75.1
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 13.06,
+       "moving": 22.86,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 27.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "20kg",
+   "payload": 20.0,
+   "mass": 55.95,
+   "battery": 1399,
+   "runtime": 2.0,
+   "speed": 1.0,
+   "glb": "humanoid-10.glb",
+   "tote": {
+    "glb": "tote-20kg.glb",
+    "center": [
+     0.4072,
+     0.0,
+     0.1348
+    ],
+    "half": [
+     0.175,
+     0.1843,
+     0.115
+    ]
+   },
+   "jointInfo": {
+    "left_hip_pitch_joint": {
+     "type": "revolute",
+     "child": "left_hip_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 1.5
+    },
+    "left_hip_roll_joint": {
+     "type": "revolute",
+     "child": "left_hip_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.4,
+     "upper": 0.5
+    },
+    "left_hip_yaw_joint": {
+     "type": "revolute",
+     "child": "left_hip_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -0.8,
+     "upper": 0.8
+    },
+    "left_knee_joint": {
+     "type": "revolute",
+     "child": "left_knee_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": 0.0,
+     "upper": 2.6
+    },
+    "left_ankle_pitch_joint": {
+     "type": "revolute",
+     "child": "left_ankle_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -0.9,
+     "upper": 0.6
+    },
+    "left_ankle_roll_joint": {
+     "type": "revolute",
+     "child": "left_ankle_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.3,
+     "upper": 0.3
+    },
+    "right_hip_pitch_joint": {
+     "type": "revolute",
+     "child": "right_hip_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 1.5
+    },
+    "right_hip_roll_joint": {
+     "type": "revolute",
+     "child": "right_hip_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.5,
+     "upper": 0.4
+    },
+    "right_hip_yaw_joint": {
+     "type": "revolute",
+     "child": "right_hip_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -0.8,
+     "upper": 0.8
+    },
+    "right_knee_joint": {
+     "type": "revolute",
+     "child": "right_knee_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": 0.0,
+     "upper": 2.6
+    },
+    "right_ankle_pitch_joint": {
+     "type": "revolute",
+     "child": "right_ankle_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -0.9,
+     "upper": 0.6
+    },
+    "right_ankle_roll_joint": {
+     "type": "revolute",
+     "child": "right_ankle_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.3,
+     "upper": 0.3
+    },
+    "waist_yaw_joint": {
+     "type": "revolute",
+     "child": "torso_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -2.6,
+     "upper": 2.6
+    },
+    "left_shoulder_pitch_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -3.0,
+     "upper": 1.0
+    },
+    "left_shoulder_roll_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -0.2,
+     "upper": 2.5
+    },
+    "left_shoulder_yaw_joint": {
+     "type": "revolute",
+     "child": "left_shoulder_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -1.5,
+     "upper": 1.5
+    },
+    "left_elbow_joint": {
+     "type": "revolute",
+     "child": "left_elbow_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.6,
+     "upper": 0.2
+    },
+    "right_shoulder_pitch_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_pitch_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -3.0,
+     "upper": 1.0
+    },
+    "right_shoulder_roll_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_roll_link",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lower": -2.5,
+     "upper": 0.2
+    },
+    "right_shoulder_yaw_joint": {
+     "type": "revolute",
+     "child": "right_shoulder_yaw_link",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "lower": -1.5,
+     "upper": 1.5
+    },
+    "right_elbow_joint": {
+     "type": "revolute",
+     "child": "right_elbow_link",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lower": -2.6,
+     "upper": 0.2
+    }
+   },
+   "joints": [
+    {
+     "joint": "hip_pitch",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 36.82,
+     "moving": 186.34,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 58.2
+    },
+    {
+     "joint": "hip_roll",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 57.63,
+     "moving": 108.06,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 67.8
+    },
+    {
+     "joint": "hip_yaw",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 8.65,
+     "moving": 16.21,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 96.1
+    },
+    {
+     "joint": "knee",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 73.63,
+     "moving": 232.92,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 86.6
+    },
+    {
+     "joint": "ankle_pitch",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 28.82,
+     "moving": 108.06,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 90.1
+    },
+    {
+     "joint": "ankle_roll",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 14.41,
+     "moving": 54.03,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 45.0
+    },
+    {
+     "joint": "waist_yaw",
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "brand": "CubeMars",
+     "mass": 0.49,
+     "holding": 8.65,
+     "moving": 16.21,
+     "continuous": 9.0,
+     "peak": 22.0,
+     "load": 96.1
+    },
+    {
+     "joint": "shoulder_pitch",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 61.06,
+     "moving": 106.85,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 71.8
+    },
+    {
+     "joint": "shoulder_roll",
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "brand": "MyActuator",
+     "mass": 2.37,
+     "holding": 61.06,
+     "moving": 106.85,
+     "continuous": 85.0,
+     "peak": 320.0,
+     "load": 71.8
+    },
+    {
+     "joint": "shoulder_yaw",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 18.32,
+     "moving": 32.06,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 38.2
+    },
+    {
+     "joint": "elbow",
+     "part": "CubeMars AK80-64 KV80",
+     "brand": "CubeMars",
+     "mass": 0.85,
+     "holding": 25.59,
+     "moving": 44.79,
+     "continuous": 48.0,
+     "peak": 120.0,
+     "load": 53.3
+    }
+   ],
+   "brands": [
+    "CubeMars",
+    "MyActuator"
+   ],
+   "bom": [
+    {
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "qty": 10
+    },
+    {
+     "part": "CubeMars AK80-9 V3.0 KV100",
+     "qty": 3
+    },
+    {
+     "part": "CubeMars AK80-64 KV80",
+     "qty": 8
+    }
+   ],
+   "kneeAlts": [
+    {
+     "part": "CubeMars AK80-64 KV80",
+     "id": "cubemars-ak80-64",
+     "brand": "CubeMars",
+     "glb": "humanoid-9.glb",
+     "chosen": false,
+     "mass": 51.5,
+     "partMass": 0.85,
+     "voltage": 48,
+     "knee": {
+      "joint": "knee",
+      "part": "CubeMars AK80-64 KV80",
+      "brand": "CubeMars",
+      "mass": 0.85,
+      "holding": 67.78,
+      "moving": 214.4,
+      "continuous": 48.0,
+      "peak": 120.0,
+      "load": 178.7
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 33.89,
+       "moving": 171.52,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 53.6
+      },
+      {
+       "joint": "hip_roll",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 53.05,
+       "moving": 99.47,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 62.4
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 7.96,
+       "moving": 14.92,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 88.4
+      },
+      {
+       "joint": "knee",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 67.78,
+       "moving": 214.4,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 178.7
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 26.53,
+       "moving": 99.47,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 82.9
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 13.26,
+       "moving": 49.73,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 41.4
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 7.96,
+       "moving": 14.92,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 88.4
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 61.06,
+       "moving": 106.85,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 71.8
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 61.06,
+       "moving": 106.85,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 71.8
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 18.32,
+       "moving": 32.06,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 38.2
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 25.59,
+       "moving": 44.79,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 53.3
+      }
+     ]
+    },
+    {
+     "part": "MyActuator RMD-X12-320 (1:20)",
+     "id": "myactuator-rmd-x12-320",
+     "brand": "MyActuator",
+     "glb": "humanoid-10.glb",
+     "chosen": true,
+     "mass": 55.95,
+     "partMass": 2.37,
+     "voltage": 48,
+     "knee": {
+      "joint": "knee",
+      "part": "MyActuator RMD-X12-320 (1:20)",
+      "brand": "MyActuator",
+      "mass": 2.37,
+      "holding": 73.63,
+      "moving": 232.92,
+      "continuous": 85.0,
+      "peak": 320.0,
+      "load": 86.6
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 36.82,
+       "moving": 186.34,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 58.2
+      },
+      {
+       "joint": "hip_roll",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 57.63,
+       "moving": 108.06,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 67.8
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 8.65,
+       "moving": 16.21,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 96.1
+      },
+      {
+       "joint": "knee",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 73.63,
+       "moving": 232.92,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 86.6
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 28.82,
+       "moving": 108.06,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 90.1
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 14.41,
+       "moving": 54.03,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 45.0
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 8.65,
+       "moving": 16.21,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 96.1
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 61.06,
+       "moving": 106.85,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 71.8
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 61.06,
+       "moving": 106.85,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 71.8
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 18.32,
+       "moving": 32.06,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 38.2
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 25.59,
+       "moving": 44.79,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 53.3
+      }
+     ]
+    },
+    {
+     "part": "Harmonic Drive SHA32A-51-SG",
+     "id": "hd-sha32a-51-sg",
+     "brand": "Harmonic Drive",
+     "glb": "humanoid-11.glb",
+     "chosen": false,
+     "mass": 66.28,
+     "partMass": 5.9,
+     "voltage": 200,
+     "knee": {
+      "joint": "knee",
+      "part": "Harmonic Drive SHA32A-51-SG",
+      "brand": "Harmonic Drive",
+      "mass": 5.9,
+      "holding": 87.23,
+      "moving": 275.93,
+      "continuous": 92.0,
+      "peak": 281.0,
+      "load": 98.2
+     },
+     "joints": [
+      {
+       "joint": "hip_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 43.62,
+       "moving": 220.74,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 69.0
+      },
+      {
+       "joint": "hip_roll",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 68.28,
+       "moving": 128.02,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 80.3
+      },
+      {
+       "joint": "hip_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 10.24,
+       "moving": 19.2,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 113.8
+      },
+      {
+       "joint": "knee",
+       "part": "Harmonic Drive SHA32A-51-SG",
+       "brand": "Harmonic Drive",
+       "mass": 5.9,
+       "holding": 87.23,
+       "moving": 275.93,
+       "continuous": 92.0,
+       "peak": 281.0,
+       "load": 98.2
+      },
+      {
+       "joint": "ankle_pitch",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 34.14,
+       "moving": 128.02,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 106.7
+      },
+      {
+       "joint": "ankle_roll",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 17.07,
+       "moving": 64.01,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 53.3
+      },
+      {
+       "joint": "waist_yaw",
+       "part": "CubeMars AK80-9 V3.0 KV100",
+       "brand": "CubeMars",
+       "mass": 0.49,
+       "holding": 10.24,
+       "moving": 19.2,
+       "continuous": 9.0,
+       "peak": 22.0,
+       "load": 113.8
+      },
+      {
+       "joint": "shoulder_pitch",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 61.06,
+       "moving": 106.85,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 71.8
+      },
+      {
+       "joint": "shoulder_roll",
+       "part": "MyActuator RMD-X12-320 (1:20)",
+       "brand": "MyActuator",
+       "mass": 2.37,
+       "holding": 61.06,
+       "moving": 106.85,
+       "continuous": 85.0,
+       "peak": 320.0,
+       "load": 71.8
+      },
+      {
+       "joint": "shoulder_yaw",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 18.32,
+       "moving": 32.06,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 38.2
+      },
+      {
+       "joint": "elbow",
+       "part": "CubeMars AK80-64 KV80",
+       "brand": "CubeMars",
+       "mass": 0.85,
+       "holding": 25.59,
+       "moving": 44.79,
+       "continuous": 48.0,
+       "peak": 120.0,
+       "load": 53.3
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

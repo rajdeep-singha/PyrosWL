@@ -1,10 +1,10 @@
-// The 3D stage: one renderer, one arm at a time, a camera the page drives.
+// The 3D stage: one renderer, one robot at a time, a camera the page drives.
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ACTUATOR_LINK, type JointLoad, verdict } from "./data";
+import { type JointInfo, type JointLoad, type Tote, verdict } from "./data";
 
 const COLOURS = { ok: new THREE.Color("#5fcf8a"), near: new THREE.Color("#e6b43c"), over: new THREE.Color("#e5675f") };
 const RING = new THREE.Color("#8f959b");
@@ -12,8 +12,20 @@ const RING = new THREE.Color("#8f959b");
 // What each part is made of, by the material name the exporter gives it.
 function finish(name: string): THREE.MeshStandardMaterial | null {
   switch (name) {
-    case "link":     // the cast shell: painted aluminium, satin
-      return new THREE.MeshPhysicalMaterial({ color: "#e8e7e3", roughness: 0.46, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.32 });
+    case "shell":    // moulded covers: painted, satin
+      return new THREE.MeshPhysicalMaterial({ color: "#e4e3df", roughness: 0.4, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.3 });
+    case "dark":     // the waist and neck: graphite
+      return new THREE.MeshPhysicalMaterial({ color: "#1d1f22", roughness: 0.45, metalness: 0.3, clearcoat: 0.25, clearcoatRoughness: 0.5 });
+    case "visor":    // smoked glass over the cameras
+      return new THREE.MeshPhysicalMaterial({ color: "#07080a", roughness: 0.08, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 });
+    case "hand":
+      return new THREE.MeshStandardMaterial({ color: "#202226", roughness: 0.62, metalness: 0.1 });
+    case "rubber":
+      return new THREE.MeshStandardMaterial({ color: "#111214", roughness: 0.92, metalness: 0 });
+    case "tote":
+      return new THREE.MeshStandardMaterial({ color: "#3a4d60", roughness: 0.62, metalness: 0 });
+    case "tote_lid":
+      return new THREE.MeshStandardMaterial({ color: "#2f4152", roughness: 0.55, metalness: 0 });
     case "housing":  // the actuator body: anodised, graphite
       return new THREE.MeshPhysicalMaterial({ color: "#2b2e32", roughness: 0.42, metalness: 0.5, clearcoat: 0.2, clearcoatRoughness: 0.5 });
     case "flange":   // machined aluminium
@@ -22,30 +34,19 @@ function finish(name: string): THREE.MeshStandardMaterial | null {
       return new THREE.MeshStandardMaterial({ color: "#1a1b1d", roughness: 0.62, metalness: 0.2 });
     case "bolts":    // black oxide
       return new THREE.MeshStandardMaterial({ color: "#2a2a2c", roughness: 0.38, metalness: 0.85 });
-    case "accent":   // a thin brushed ring; only the elbow's takes its verdict colour, on the Actuators step
+    case "accent":   // a thin brushed ring; the knee's takes its verdict colour on the Actuators step
       return new THREE.MeshStandardMaterial({ color: RING, roughness: 0.32, metalness: 0.9 });
-    case "rubber":
-      return new THREE.MeshStandardMaterial({ color: "#121213", roughness: 0.92, metalness: 0 });
   }
   return null;
 }
 
-// The pose every arm stands in: the upper arm raised, the forearm reaching
-// out and down, the gripper pointing at the table.
-export const POSE: Record<string, number> = {
-  shoulder_pan_joint: 0,
-  shoulder_lift_joint: -1.15,
-  elbow_joint: 1.55,
-  wrist_1_joint: 1.1708,     // with the two above, the tool points straight down
-  wrist_2_joint: -Math.PI / 2,
-  wrist_3_joint: 0,
-};
-export const view = { az: 0.42, el: 0.13 };   // the overview's camera, rad
+export const view = { az: 0.62, el: 0.06 };   // the overview's camera, rad (0: straight at its front)
+export const FOCUS = "left";                   // the knee the camera goes to: the one nearer it
 
-const creased = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map<string, Promise<THREE.Group>>();
+const creased = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 
 export function preload(url: string): Promise<THREE.Group> {
   let p = cache.get(url);
@@ -56,105 +57,23 @@ export function preload(url: string): Promise<THREE.Group> {
   return p;
 }
 
-export interface ArmView {
-  root: THREE.Group;          // z-up to y-up
-  joints: Map<string, { node: THREE.Object3D; axis: THREE.Vector3; rest: THREE.Quaternion }>;
-  elbowSpin: THREE.Group;     // the elbow actuator, about its own axis
-  elbowAxis: THREE.Vector3;
-  elbowRadius: number;        // m
-  shell: THREE.MeshStandardMaterial[];   // the cast housing round the elbow, for X-ray
-  elbowAccent: THREE.MeshStandardMaterial[];
-  elbowColour: THREE.Color;
+type Joint = { node: THREE.Object3D; axis: THREE.Vector3; rest: THREE.Quaternion; kind: string };
+
+export interface RobotView {
+  root: THREE.Group;          // y-up, facing +z, standing on the floor
+  joints: Map<string, Joint>;
+  pose: Record<string, number>;
+  ankle: THREE.Object3D;
+  ankleHeight: number;
+  knee: THREE.Group;          // the focus knee's actuator, about its own axis
+  kneeAxis: THREE.Vector3;
+  kneeRadius: number;         // m
+  shell: THREE.MeshStandardMaterial[];   // that leg's covers, for X-ray
+  kneeAccent: THREE.MeshStandardMaterial[];
+  kneeColour: THREE.Color;
 }
 
-// The cast pieces that close over the elbow actuator.
-const SHELL = /^(upper_arm_link__upper_arm_link_end|forearm_link__forearm_link_start)/;
-
-/** Build an arm from its glTF: pose it, colour each actuator's ring by its load. */
-export function makeArm(src: THREE.Group, info: Record<string, { axis: number[]; child: string }>,
-  loads: JointLoad[]): ArmView {
-  const scene = src.clone(true);
-  const root = new THREE.Group();
-  root.rotation.x = -Math.PI / 2;
-  root.add(scene);
-  const byName = new Map<string, THREE.Object3D>();
-  scene.traverse((o) => { byName.set(o.name, o); if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  const joints: ArmView["joints"] = new Map();
-  for (const [name, j] of Object.entries(info)) {
-    const node = byName.get(`L__${j.child}`);
-    if (!node || !(name in POSE)) continue;
-    joints.set(name, { node, axis: new THREE.Vector3(...j.axis).normalize(), rest: node.quaternion.clone() });
-  }
-  const loadBy = new Map(loads.map((l) => [l.joint, l]));
-  // The files carry no normals (they're smaller without): make them here,
-  // smooth across curved faces and sharp at the machined edges.
-  scene.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh || mesh.geometry.attributes.normal) return;
-    let g = creased.get(mesh.geometry);
-    if (!g) { g = toCreasedNormals(mesh.geometry, THREE.MathUtils.degToRad(35)); creased.set(mesh.geometry, g); }
-    mesh.geometry = g;
-  });
-  const made = new Map<string, THREE.MeshStandardMaterial>();
-  scene.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    const name = (mesh.material as THREE.Material).name;
-    if (!made.has(name)) { const m = finish(name); if (m) { m.name = name; made.set(name, m); } }
-    const m = made.get(name);
-    if (m) mesh.material = m;
-  });
-  const shell: THREE.MeshStandardMaterial[] = [];
-  const elbowAccent: THREE.MeshStandardMaterial[] = [];
-  scene.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    const owner = visualOwner(mesh);
-    if (!owner || !SHELL.test(`${owner.link}__${owner.visual}`)) return;
-    const m = (mesh.material as THREE.MeshStandardMaterial).clone();
-    m.transparent = true;    // always: switching it would recompile the shader mid-move
-    mesh.material = m;
-    shell.push(m);
-  });
-  // The elbow's ring, which turns its verdict's colour on the Actuators step.
-  const elbowLoad = loadBy.get("elbow_joint");
-  const elbowColour = elbowLoad ? COLOURS[verdict(elbowLoad)].clone() : RING.clone();
-  scene.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    const owner = visualOwner(mesh);
-    if (!owner || !/accent/.test(owner.visual) || ACTUATOR_LINK[owner.link] !== "elbow_joint") return;
-    const m = (mesh.material as THREE.MeshStandardMaterial).clone();
-    mesh.material = m;
-    elbowAccent.push(m);
-  });
-  // The elbow actuator: every visual on the upper arm that isn't the arm itself.
-  const upper = byName.get("L__upper_arm_link")!;
-  const elbowJoint = byName.get("J__elbow_joint")!;
-  const elbowSpin = new THREE.Group();
-  elbowSpin.position.copy(elbowJoint.position);
-  upper.add(elbowSpin);
-  const parts: THREE.Object3D[] = [];
-  upper.children.forEach((c) => {
-    if (c === elbowSpin || c === elbowJoint) return;
-    if (/^V__upper_arm_link__upper_arm_link/.test(c.name)) return;
-    parts.push(c);
-  });
-  for (const p of parts) {
-    elbowSpin.attach(p);
-  }
-  const box = new THREE.Box3();
-  parts.forEach((p) => box.expandByObject(p));
-  const size = new THREE.Vector3();
-  box.getSize(size);
-  const elbowAxis = new THREE.Vector3(...info.elbow_joint.axis).normalize();
-  const elbowRadius = Math.max(size.x, size.z, size.y) / 2;
-  const arm: ArmView = { root, joints, elbowSpin, elbowAxis, elbowRadius, shell, elbowAccent, elbowColour };
-  pose(arm, 0);
-  return arm;
-}
-
-function visualOwner(o: THREE.Object3D): { link: string; visual: string } | null {
+function owner(o: THREE.Object3D): { link: string; visual: string } | null {
   for (let p: THREE.Object3D | null = o; p; p = p.parent) {
     const m = /^V__(.+?)__(.*)$/.exec(p.name);
     if (m) return { link: m[1], visual: m[2] };
@@ -162,41 +81,132 @@ function visualOwner(o: THREE.Object3D): { link: string; visual: string } | null
   return null;
 }
 
+/** Build the robot from its glTF and its tote: materials, the tote in its hands, the knee ready to turn. */
+export function makeRobot(src: THREE.Group, tote: THREE.Group | null, d: {
+  info: JointInfo; pose: Record<string, number>; dims: Record<string, number>; tote: Tote | null; knee: JointLoad | null;
+}): RobotView {
+  const scene = src.clone(true);
+  const model = new THREE.Group();
+  model.rotation.x = -Math.PI / 2;     // URDF z-up to y-up
+  model.add(scene);
+  const root = new THREE.Group();
+  root.rotation.y = -Math.PI / 2;      // facing +z: its left toward +x
+  root.add(model);
+  const byName = new Map<string, THREE.Object3D>();
+  scene.traverse((o) => { byName.set(o.name, o); if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  if (tote && d.tote) {
+    const t = tote.clone(true);
+    t.position.set(d.tote.center[0], d.tote.center[1], d.tote.center[2]);
+    t.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    byName.get("L__torso_link")?.add(t);
+  }
+  const joints: RobotView["joints"] = new Map();
+  for (const [name, j] of Object.entries(d.info)) {
+    if (j.type !== "revolute") continue;
+    const node = byName.get(`L__${j.child}`);
+    if (!node) continue;
+    const kind = name.replace(/^(left|right)_/, "").replace(/_joint$/, "");
+    joints.set(name, { node, axis: new THREE.Vector3(...j.axis).normalize(), rest: node.quaternion.clone(), kind });
+  }
+  // Materials by name, one of each; the actuators' models carry no good
+  // normals, so they get creased ones (smooth on curves, sharp at edges).
+  const made = new Map<string, THREE.MeshStandardMaterial>();
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+  for (const mesh of meshes) {
+    const own = owner(mesh);
+    if (own && own.visual.startsWith("act_")) {
+      let g = creased.get(mesh.geometry);
+      if (!g) { g = toCreasedNormals(mesh.geometry, THREE.MathUtils.degToRad(35)); creased.set(mesh.geometry, g); }
+      mesh.geometry = g;
+    } else if (!mesh.geometry.attributes.normal) {
+      mesh.geometry.computeVertexNormals();
+    }
+    const name = (mesh.material as THREE.Material).name;
+    if (!made.has(name)) { const m = finish(name); if (m) { m.name = name; made.set(name, m); } }
+    const m = made.get(name);
+    if (m) mesh.material = m;
+  }
+  // the focus leg's covers, for X-ray; its knee's ring, for the verdict
+  const thighLink = `${FOCUS}_hip_yaw_link`, shankLink = `${FOCUS}_knee_link`;
+  const shell: THREE.MeshStandardMaterial[] = [];
+  const kneeAccent: THREE.MeshStandardMaterial[] = [];
+  for (const mesh of meshes) {
+    const own = owner(mesh);
+    if (!own) continue;
+    if ((own.link === thighLink || own.link === shankLink) && own.visual.startsWith("shell")) {
+      const m = (mesh.material as THREE.MeshStandardMaterial).clone();
+      m.transparent = true;    // always: switching it would recompile the shader mid-move
+      mesh.material = m;
+      shell.push(m);
+    }
+    if (own.link === thighLink && own.visual === "act_knee_accent") {
+      const m = (mesh.material as THREE.MeshStandardMaterial).clone();
+      mesh.material = m;
+      kneeAccent.push(m);
+    }
+  }
+  const kneeColour = d.knee ? COLOURS[verdict(d.knee)].clone() : RING.clone();
+  // the knee actuator, gathered to turn about its axis
+  const thigh = byName.get(`L__${thighLink}`)!;
+  const kneeJoint = byName.get(`J__${FOCUS}_knee_joint`)!;
+  const knee = new THREE.Group();
+  knee.position.copy(kneeJoint.position);
+  thigh.add(knee);
+  const parts = thigh.children.filter((c) => /__act_knee_/.test(c.name));
+  parts.forEach((p) => knee.attach(p));
+  const box = new THREE.Box3();
+  parts.forEach((p) => box.expandByObject(p));
+  const size = new THREE.Vector3();
+  box.getSize(size);
+  const robot: RobotView = {
+    root, joints, pose: d.pose, ankle: byName.get(`L__${FOCUS}_ankle_roll_link`)!, ankleHeight: d.dims.ankle,
+    knee, kneeAxis: new THREE.Vector3(...d.info[`${FOCUS}_knee_joint`].axis).normalize(),
+    kneeRadius: Math.max(size.x, size.y, size.z) / 2, shell, kneeAccent, kneeColour,
+  };
+  pose(robot, 0);
+  return robot;
+}
+
 const q = new THREE.Quaternion();
-/** Stand the arm in POSE, breathing slightly with time `t` (s). */
-export function pose(arm: ArmView, t: number) {
-  for (const [name, j] of arm.joints) {
-    const base = POSE[name] ?? 0;
-    const breathe = name === "shoulder_lift_joint" ? 0.035 * Math.sin(t * 0.7)
-      : name === "elbow_joint" ? -0.05 * Math.sin(t * 0.7 + 0.6)
-      : name === "wrist_1_joint" ? 0.035 * Math.sin(t * 0.7 + 1.1)
-      : name === "shoulder_pan_joint" ? 0.08 * Math.sin(t * 0.35) : 0;
-    q.setFromAxisAngle(j.axis, base + breathe);
+const v = new THREE.Vector3();
+/** Stand the robot in its pose, breathing slightly with time `t` (s), its feet on the floor. */
+export function pose(r: RobotView, t: number) {
+  const b = Math.sin(t * 0.8);
+  for (const [name, j] of r.joints) {
+    let a = r.pose[name] ?? 0;
+    if (j.kind === "knee") a += 0.03 * b;
+    else if (j.kind === "hip_pitch" || j.kind === "ankle_pitch") a -= 0.015 * b;
+    else if (j.kind === "waist_yaw") a += 0.03 * Math.sin(t * 0.33);
+    q.setFromAxisAngle(j.axis, a);
     j.node.quaternion.copy(j.rest).multiply(q);
   }
+  r.root.updateMatrixWorld(true);
+  r.ankle.getWorldPosition(v);
+  r.root.position.y += r.ankleHeight - v.y;
+  r.root.updateMatrixWorld(true);
 }
 
 export class Stage {
   renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(18, 1, 0.05, 50);
-  arm: ArmView | null = null;
+  robot: RobotView | null = null;
   // driven by the page
-  zoom = 0;            // 0 the whole arm, 1 the elbow
-  push = 0;            // the dolly into the elbow before the cabin opens
-  focusX = 0.5;        // where the elbow lands on screen at full zoom, × width
-  carW = 0.55;         // the arm's width, × viewport width
-  carH = 0.46;         // its height at most, × viewport height
-  centerY = 0.46;      // the arm's centre, × viewport height
-  centerX = 0.5;       // and × viewport width
-  focusY = 0.5;        // where the elbow lands vertically at full zoom, × height
-  spin = 0;            // the elbow actuator's turn, rad
-  ghost = 0;           // 0 solid, 1 the elbow's housing X-rayed
+  zoom = 0;            // 0 the whole robot, 1 the knee
+  push = 0;            // the dolly into the knee before the IDE opens
+  focusX = 0.5;        // where the knee lands on screen at full zoom, × width
+  focusY = 0.5;        // and × height
+  carW = 0.4;          // the robot's width, × viewport width, at most
+  carH = 0.8;          // its height, × viewport height, at most
+  centerX = 0.5;       // its centre on screen, × width
+  centerY = 0.5;       // and × height
+  spin = 0;            // the knee actuator's turn, rad
+  ghost = 0;           // 0 solid, 1 the knee's covers X-rayed
   private w = 1;
   private h = 1;
   private clock = performance.now();
-  private armBox = new THREE.Box3();
-  private floor: THREE.Mesh;
+  private box = new THREE.Box3();
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -207,28 +217,28 @@ export class Stage {
     this.renderer.shadowMap.type = THREE.VSMShadowMap;
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.62;
-    // a studio: one big soft key from the front left, a fill, and a light behind for the edges
-    const key = new THREE.DirectionalLight("#ffffff", 2.3);
-    key.position.set(-1.1, 4.2, 1.7);
+    this.scene.environmentIntensity = 0.55;
+    // a studio: a big soft key from the front left, a fill, and a light behind for the edges
+    const key = new THREE.DirectionalLight("#ffffff", 2.4);
+    key.position.set(2.2, 4.6, 2.6);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
-    Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 9 });
+    Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.5, far: 12 });
     key.shadow.radius = 9;
     key.shadow.blurSamples = 16;
     key.shadow.bias = -0.0005;
     this.scene.add(key);
-    const fill = new THREE.DirectionalLight("#ffffff", 0.45);
-    fill.position.set(2.6, 1.0, 1.8);
+    const fill = new THREE.DirectionalLight("#ffffff", 0.5);
+    fill.position.set(-2.8, 1.2, 1.6);
     this.scene.add(fill);
-    const back = new THREE.DirectionalLight("#ffffff", 1.7);
-    back.position.set(0.6, 2.4, -3.2);
-    this.scene.add(back);
-    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.6 }));
-    this.floor.rotation.x = -Math.PI / 2;
-    this.floor.receiveShadow = true;
-    this.scene.add(this.floor);
-    // the floor the arm stands on: a faint pool of the key's light, fading to black
+    const rim = new THREE.DirectionalLight("#ffffff", 1.9);
+    rim.position.set(-1.0, 2.6, -3.4);
+    this.scene.add(rim);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.6 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    this.scene.add(floor);
+    // a faint pool of light on the floor, fading to black
     const g = document.createElement("canvas");
     g.width = g.height = 256;
     const cx = g.getContext("2d")!;
@@ -238,35 +248,21 @@ export class Stage {
     grad.addColorStop(1, "rgba(255,255,255,0)");
     cx.fillStyle = grad;
     cx.fillRect(0, 0, 256, 256);
-    this.pool = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(g), transparent: true, depthWrite: false, color: "#ffffff", opacity: 0.075 }));
-    this.pool.rotation.x = -Math.PI / 2;
-    this.pool.position.y = 0.001;
-    this.scene.add(this.pool);
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(g), transparent: true, depthWrite: false, color: "#ffffff", opacity: 0.07 }));
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = 0.001;
+    this.scene.add(pool);
   }
-  private pool: THREE.Mesh;
 
-  setArm(arm: ArmView) {
-    if (this.arm) this.scene.remove(this.arm.root);
-    this.arm = arm;
-    this.scene.add(arm.root);
-    pose(arm, 0);
-    arm.root.position.set(0, 0, 0);
-    arm.root.updateMatrixWorld(true);
-    const own = new THREE.Box3().setFromObject(arm.root);
-    // Every arm stands on the floor with its base where the first one's
-    // was, and the camera keeps the first one's framing: a heavier arm
-    // looks heavier.
-    if (!this.offset) {
-      const c = new THREE.Vector3();
-      own.getCenter(c);
-      this.offset = new THREE.Vector3(-c.x, 0, -c.z);
-    }
-    arm.root.position.set(this.offset.x, -own.min.y, this.offset.z);
-    arm.root.updateMatrixWorld(true);
-    if (this.armBox.isEmpty()) this.armBox.setFromObject(arm.root);
+  setRobot(r: RobotView) {
+    if (this.robot) this.scene.remove(this.robot.root);
+    this.robot = r;
+    this.scene.add(r.root);
+    pose(r, 0);
+    // the camera keeps the first robot's framing: a heavier one looks heavier
+    if (this.box.isEmpty()) this.box.setFromObject(r.root);
   }
-  private offset: THREE.Vector3 | null = null;
 
   resize(w: number, h: number) {
     this.w = w; this.h = h;
@@ -274,50 +270,45 @@ export class Stage {
     this.camera.aspect = w / h;
   }
 
-  /** The elbow's world position. */
-  elbow(out = new THREE.Vector3()): THREE.Vector3 {
-    return this.arm ? this.arm.elbowSpin.getWorldPosition(out) : out.set(0, 0, 0);
+  /** The focus knee's world position. */
+  focus(out = new THREE.Vector3()): THREE.Vector3 {
+    return this.robot ? this.robot.knee.getWorldPosition(out) : out.set(0, 0, 0);
   }
 
   /** Screen position (CSS px) of a world point. */
   toScreen(p: THREE.Vector3): { x: number; y: number } {
-    const v = p.clone().project(this.camera);
-    return { x: (v.x + 1) / 2 * this.w, y: (1 - v.y) / 2 * this.h };
+    const s = p.clone().project(this.camera);
+    return { x: (s.x + 1) / 2 * this.w, y: (1 - s.y) / 2 * this.h };
   }
 
-  /** The elbow actuator's radius on screen, px. */
-  elbowRadiusPx(): number {
-    if (!this.arm) return 40;
-    const e = this.elbow();
+  /** The knee actuator's radius on screen, px. */
+  focusRadiusPx(): number {
+    if (!this.robot) return 40;
+    const e = this.focus();
     const a = this.toScreen(e);
-    const up = this.camera.up.clone().normalize().multiplyScalar(this.arm.elbowRadius);
+    const up = this.camera.up.clone().normalize().multiplyScalar(this.robot.kneeRadius);
     const b = this.toScreen(e.clone().add(up));
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
 
   private place(t: number) {
-    const box = this.armBox;
-    const size = new THREE.Vector3(); box.getSize(size);
-    const center = new THREE.Vector3(); box.getCenter(center);
+    const size = new THREE.Vector3(); this.box.getSize(size);
+    const center = new THREE.Vector3(); this.box.getCenter(center);
     const fov = THREE.MathUtils.degToRad(this.camera.fov);
     const z = THREE.MathUtils.clamp(this.zoom, 0, 1);
     // The overview is three-quarter and drifts a little; the zoom swings
-    // round to look straight down the elbow's axis.
+    // round to look along the knee's axis, at its actuator's face.
     const k = 1 - THREE.MathUtils.smoothstep(z, 0, 1);
-    const az = view.az * k + 0.05 * Math.sin(t * 0.13) * k;
-    const el = view.el * k + 0.03 * (1 - k);
-    // distance at which the arm spans carW of the width and at most carH of the height
+    const az = (view.az + 0.05 * Math.sin(t * 0.13)) * k + (Math.PI / 2 - 0.18) * (1 - k);
+    const el = view.el * k + 0.04 * (1 - k);
     const projW = Math.abs(size.x * Math.cos(az)) + Math.abs(size.z * Math.sin(az));
     const distW = projW / this.carW / this.camera.aspect / 2 / Math.tan(fov / 2);
-    const distH = (size.y + size.z * Math.sin(el)) / this.carH / 2 / Math.tan(fov / 2);
+    const distH = (size.y + size.z * Math.abs(Math.sin(el))) / this.carH / 2 / Math.tan(fov / 2);
     const dist = Math.max(distW, distH);
-    const e = this.elbow();
-    const target = center.clone().lerp(e, z);
-    const d = dist / (1 + 1.23 * z + this.push * 2.2);
+    const target = center.clone().lerp(this.focus(), z);
+    const d = dist / (1 + 4.2 * z + this.push * 2.4);
     this.camera.position.set(target.x + d * Math.sin(az) * Math.cos(el), target.y + d * Math.sin(el), target.z + d * Math.cos(az) * Math.cos(el));
     this.camera.lookAt(target);
-    // where the target sits on screen: the arm's centre at (centerX, centerY);
-    // the elbow, zoomed, at (focusX, 0.5)
     const sx = THREE.MathUtils.lerp(this.centerX, this.focusX, z);
     const sy = THREE.MathUtils.lerp(this.centerY, this.focusY, z);
     this.camera.setViewOffset(this.w, this.h, (0.5 - sx) * this.w, (0.5 - sy) * this.h, this.w, this.h);
@@ -326,17 +317,18 @@ export class Stage {
 
   frame(now = performance.now()) {
     const t = (now - this.clock) / 1000;
-    if (this.arm) {
-      pose(this.arm, t);
-      this.arm.elbowSpin.quaternion.setFromAxisAngle(this.arm.elbowAxis, this.spin);
+    const r = this.robot;
+    if (r) {
+      pose(r, t);
+      r.knee.quaternion.setFromAxisAngle(r.kneeAxis, this.spin);
       const g = THREE.MathUtils.clamp(this.ghost, 0, 1);
-      for (const m of this.arm.shell) {
-        m.opacity = 1 - 0.9 * g;
+      for (const m of r.shell) {
+        m.opacity = 1 - 0.88 * g;
         m.depthWrite = g < 0.4;
       }
-      for (const m of this.arm.elbowAccent) {
-        m.color.copy(RING).lerp(this.arm.elbowColour, g);
-        m.emissive.copy(this.arm.elbowColour).multiplyScalar(0.35 * g);
+      for (const m of r.kneeAccent) {
+        m.color.copy(RING).lerp(r.kneeColour, g);
+        m.emissive.copy(r.kneeColour).multiplyScalar(0.4 * g);
         m.metalness = 0.9 * (1 - g);
       }
     }
@@ -354,9 +346,8 @@ export class Stage {
   }
 }
 
-/** A still of an arm on a light ground, three-quarter view, for the Build panel. */
-export async function lightStill(src: THREE.Group, info: Record<string, { axis: number[]; child: string }>,
-  loads: JointLoad[], w: number, h: number): Promise<string> {
+/** A still of a robot on a light ground, three-quarter view, for the Build section. */
+export async function lightStill(robot: RobotView, w: number, h: number): Promise<string> {
   const canvas = document.createElement("canvas");
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -369,7 +360,7 @@ export async function lightStill(src: THREE.Group, info: Record<string, { axis: 
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.9;
   const key = new THREE.DirectionalLight("#ffffff", 2.2);
-  key.position.set(-0.7, 5, 1.4);
+  key.position.set(1.6, 5, 2.2);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.radius = 8;
@@ -379,23 +370,18 @@ export async function lightStill(src: THREE.Group, info: Record<string, { axis: 
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
-  const arm = makeArm(src, info, loads);
-  scene.add(arm.root);
-  pose(arm, 0);
-  arm.root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(arm.root);
+  scene.add(robot.root);
+  pose(robot, 0);
+  const box = new THREE.Box3().setFromObject(robot.root);
+  const size = new THREE.Vector3(); box.getSize(size);
   const c = new THREE.Vector3(); box.getCenter(c);
-  arm.root.position.set(-c.x, -box.min.y, -c.z);
-  arm.root.updateMatrixWorld(true);
-  box.setFromObject(arm.root);
-  const size = new THREE.Vector3(); box.getSize(size); box.getCenter(c);
   const cam = new THREE.PerspectiveCamera(20, w / h, 0.05, 50);
-  const radius = size.length() / 2;
-  const dist = radius / Math.sin(THREE.MathUtils.degToRad(10)) * 0.86;
-  cam.position.set(c.x + dist * 0.55, c.y + dist * 0.42, c.z + dist * 0.72);
+  const dist = size.length() / 2 / Math.sin(THREE.MathUtils.degToRad(10)) * 0.84;
+  cam.position.set(c.x + dist * 0.62, c.y + dist * 0.22, c.z + dist * 0.75);
   cam.lookAt(c);
   r.render(scene, cam);
-  // crop to what was drawn, the shadow included, so the arm fills its box
+  scene.remove(robot.root);
+  // crop to what was drawn, the shadow included, so the robot fills its box
   const g = document.createElement("canvas");
   g.width = canvas.width; g.height = canvas.height;
   const cx = g.getContext("2d", { willReadFrequently: true })!;

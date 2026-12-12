@@ -1,332 +1,289 @@
-// Runs the configurator: four steps, each change a scripted camera or mask move.
+// Runs the page: a long scroll over one fixed 3D stage.
 //
-// The step links and the Next button are the only way to change step. Wheel,
-// swipe and the arrow keys step through the current step's options and stop
-// at the ends. Picking an option only previews it; nothing advances by itself.
-import type * as THREE from "three";
-import { type Arm, type Arms, type ElbowOption, type JointLoad, JOINT_LABEL, fmtKg, verdict, verdictText } from "./data";
-import { type ArmView, POSE, Stage, lightStill, makeArm, preload, view } from "./stage";
+// Scrolling down moves through four sections. The robot stays put while the
+// camera follows the scroll: down onto the knee, then through it into the
+// IDE, then the spec sheet slides up over everything. Everything the scroll
+// drives is a pure function of the scroll position, so scrolling back up
+// plays it in reverse. Picking a payload or a knee actuator is a click, and
+// runs a short timed swap.
+import { type Humanoids, type JointLoad, type KneeOption, type Robot, JOINT_LABEL, fmtKg, margin, verdict, verdictText } from "./data";
+import { type RobotView, Stage, lightStill, makeRobot, preload, view } from "./stage";
 import { clamp, ease, lerp, logCurve, tween, wait } from "./tween";
 
 export interface Shot { img: string; title: string; head: string; text: string; fx: number; fy: number }
+type Release = { live: boolean; primary?: { label: string; file: string } };
 
-type Req = { kind: "step"; to: number } | { kind: "opt"; dir: number } | { kind: "pick"; i: number };
-
-const STEP_NAMES = ["Payload", "Actuators", "Inside", "Build"];
 const VCOL = { ok: "var(--ok)", near: "var(--near)", over: "var(--over)" };
+const names2 = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}` : l[0] ?? "");
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-// Circle radius curves, measured as (seconds, value).
 const PAYLOAD_R = logCurve([[0, 15], [0.25, 64], [0.53, 316]]);
-const INSIDE_R = logCurve([[0, 9], [0.07, 14], [0.15, 19], [0.22, 25], [0.28, 29], [0.37, 38], [0.43, 62],
-  [0.52, 110], [0.58, 200], [0.65, 330]]);
 const SHOT_R = logCurve([[0, 2.6], [0.15, 5], [0.22, 9], [0.3, 14], [0.39, 21], [0.45, 28], [0.54, 40],
   [0.62, 57], [0.69, 80], [0.77, 130], [0.84, 190], [0.92, 260], [0.99, 350]]);
+const smooth01 = (a: number, b: number, x: number) => clamp((x - a) / (b - a), 0, 1);
 
 export class Director {
   private el: Record<string, HTMLElement> = {};
   private stage: Stage;
-  private views = new Map<string, ArmView>();
-  private stills = new Map<string, string>();
-  private step = 0;
-  private pi: number;
-  private ei: number[];
-  private si = 0;
-  private framing = 0;
-  private tickerPos: number;
+  private views = new Map<string, Promise<RobotView>>();
+  private pi: number;          // the payload
+  private ki: number[];        // the knee option, per payload
+  private si = 0;              // the IDE feature shown
+  private want = 0;            // the feature the scroll asks for
   private busy = false;
-  private busyStep = false;
-  private queued: Req | null = null;
+  private queued: (() => Promise<void>) | null = null;
+  private shotBusy = false;
   private vw = 0; private vh = 0; private hdr = 84;
   private mob = false; private tab = false;
-  private tickTop = 0; private heroRight = 0;
-  private arrow = { x: -100, y: -100, tx: -100, ty: -100, rot: 0, vis: 0, ghost: 1 };
-  private zoomAt = 0;     // ms when the elbow's landing spin began
+  private tops = [0, 0, 0, 0];
+  private sy = 0;              // the scroll, smoothed
+  private open = 0;            // how far the IDE has opened, 0–1
+  private stillKey = "";
+  private stillBusy = false;
+  private zoomAt = 0;
   private spinFrom = 0;
-  private lastStep = 0;
+  private active = -1;
   private raf = 0;
   private dead = false;
-  private wheel = { t: 0, dir: 0, start: 0, last: 0 };
-  private touch: { x: number; y: number } | null = null;
-  private onKeyBound = (e: KeyboardEvent) => this.onKey(e);
   private onResizeBound = () => this.layout();
 
   private root: HTMLElement;
-  private data: Arms;
+  private data: Humanoids;
   private shots: Shot[];
-  private release: { live: boolean; primary?: { label: string; file: string } };
+  private release: Release;
 
-  constructor(root: HTMLElement, data: Arms, shots: Shot[], release: { live: boolean; primary?: { label: string; file: string } }) {
+  constructor(root: HTMLElement, data: Humanoids, shots: Shot[], release: Release) {
     this.root = root; this.data = data; this.shots = shots; this.release = release;
     for (const n of root.querySelectorAll<HTMLElement>("[data-el]")) this.el[n.dataset.el!] = n;
-    this.el.next = root.querySelector<HTMLElement>("[data-next]")!;
     this.stage = new Stage(this.el.gl as HTMLCanvasElement);
-    this.pi = Math.max(0, data.arms.findIndex((a) => a.payload === 3));
-    this.ei = data.arms.map((a) => Math.max(0, a.elbowAlts.findIndex((e) => e.chosen)));
-    this.tickerPos = this.pi;
+    this.pi = Math.max(0, data.robots.findIndex((r) => r.payload === 10));
+    this.ki = data.robots.map((r) => Math.max(0, r.kneeAlts.findIndex((k) => k.chosen)));
   }
 
-  // ---------- data helpers
-  private arm(i = this.pi): Arm { return this.data.arms[i]; }
-  private option(i = this.pi, e = this.ei[i]): ElbowOption { return this.arm(i).elbowAlts[e]; }
-  private joints(i = this.pi, e = this.ei[i]): JointLoad[] { return this.option(i, e).joints; }
-  private key(i = this.pi, e = this.ei[i]) { return `${i}:${e}`; }
+  // ---------- data
+  private robot(i = this.pi): Robot { return this.data.robots[i]; }
+  private knee(i = this.pi, k = this.ki[i]): KneeOption { return this.robot(i).kneeAlts[k]; }
 
-  private async armView(i = this.pi, e = this.ei[i]): Promise<ArmView> {
-    const k = this.key(i, e);
-    let v = this.views.get(k);
-    if (!v) {
-      const src = await preload(`/robot/${this.option(i, e).glb}`);
-      v = makeArm(src, this.arm(i).jointInfo, this.joints(i, e));
-      this.views.set(k, v);
+  private robotView(i = this.pi, k = this.ki[i]): Promise<RobotView> {
+    const key = `${i}:${k}`;
+    let p = this.views.get(key);
+    if (!p) {
+      const r = this.robot(i), o = this.knee(i, k);
+      p = Promise.all([preload(`/robot/${o.glb}`), preload(`/robot/${r.tote.glb}`)]).then(([src, tote]) =>
+        makeRobot(src, tote, { info: r.jointInfo, pose: this.data.pose, dims: this.data.dims, tote: r.tote, knee: o.knee }));
+      this.views.set(key, p);
     }
-    return v;
+    return p;
+  }
+
+  /** The parts to order with the chosen knee: the default list, its knee pair swapped. */
+  private bom(i = this.pi, k = this.ki[i]) {
+    const r = this.robot(i), o = this.knee(i, k);
+    const base = r.kneeAlts.find((x) => x.chosen)!;
+    const list = r.bom.map((b) => ({ ...b }));
+    if (o.part !== base.part) {
+      const b = list.find((x) => x.part === base.part);
+      if (b) b.qty -= 2;
+      const same = list.find((x) => x.part === o.part);
+      if (same) same.qty += 2; else list.push({ part: o.part, qty: 2 });
+    }
+    const makers = [...new Set([...r.brands, ...r.kneeAlts.map((x) => x.brand)])];
+    const parts = list.filter((b) => b.qty > 0);
+    const brands = makers.filter((m) => parts.some((b) => b.part.startsWith(m)));
+    return { parts, brands };
   }
 
   // ---------- start
   async start() {
-    const heaviest = this.data.arms.reduce((a, b, k) => (b.mass > this.data.arms[a].mass ? k : a), 0);
-    this.stage.setArm(await this.armView(heaviest, this.ei[heaviest]));   // fixes the framing
-    this.stage.setArm(await this.armView());
+    this.stage.setRobot(await this.robotView());
     this.build();
-    this.setStepState(0);
     await document.fonts.ready;
     this.layout();
     this.stage.frame();
     await Promise.all([...this.root.querySelectorAll<HTMLImageElement>(".shot img")].map((i) => i.decode().catch(() => {})));
     this.root.classList.add("ready");
-    this.bind();
-    if (location.search.includes("debug")) (window as unknown as Record<string, unknown>).__cfg = { d: this, stage: this.stage, POSE, view };
+    window.addEventListener("resize", this.onResizeBound);
+    if (location.search.includes("debug")) (window as unknown as Record<string, unknown>).__cfg = { d: this, stage: this.stage, view };
     const loop = (now: number) => {
       if (this.dead) return;
-      this.tickFrame(now);
+      this.tick(now);
       this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
-    // warm the rest in the background
+    // the other knees of this payload first, then the other payloads
     void (async () => {
-      for (let i = 0; i < this.data.arms.length; i++)
-        for (let e = 0; e < this.arm(i).elbowAlts.length; e++) {
-          if (this.dead) return;
-          await this.armView(i, e);
-        }
+      for (let k = 0; k < this.robot().kneeAlts.length; k++) { if (this.dead) return; await this.robotView(this.pi, k); }
+      for (let i = 0; i < this.data.robots.length; i++) { if (this.dead) return; await this.robotView(i, this.ki[i]); }
     })();
   }
 
   destroy() {
     this.dead = true;
     cancelAnimationFrame(this.raf);
-    window.removeEventListener("keydown", this.onKeyBound);
     window.removeEventListener("resize", this.onResizeBound);
     this.stage.renderer.dispose();
   }
 
-  // ---------- markup made from data
+  // ---------- markup from data
   private build() {
-    this.el.track.innerHTML = this.data.arms.map((a, i) => `
-      <button class="tk" data-i="${i}" aria-label="${esc(fmtKg(a.payload))} payload">
-        <span class="nm">${esc(fmtKg(a.payload))}</span>
-        <span class="sb"></span>
-      </button>`).join("");
-    this.el.track.querySelectorAll<HTMLElement>(".tk").forEach((b) => b.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      if (this.step === 0) this.request({ kind: "pick", i: Number(b.dataset.i) });
+    this.el.carryrows.innerHTML = this.data.robots.map((r, i) => `
+      <button class="ld" data-i="${i}"><span class="kg">${esc(fmtKg(r.payload))}</span><span class="rm"></span></button>`).join("");
+    this.el.carryrows.querySelectorAll<HTMLElement>(".ld").forEach((b) => b.addEventListener("click", () => {
+      const i = Number(b.dataset.i);
+      this.request(() => this.pickPayload(i));
     }));
-    this.buildOptions();
+    this.paintCarry();
+    this.buildKnee();
     this.el.feats.querySelectorAll<HTMLElement>(".feat").forEach((b) => b.addEventListener("click", () => {
-      if (this.step === 2) this.request({ kind: "pick", i: Number(b.dataset.i) });
+      const i = Number(b.dataset.i);
+      window.scrollTo({ top: this.tops[2] + i * this.featureLen() + 2, behavior: "smooth" });
     }));
-    this.root.querySelectorAll<HTMLElement>(".step").forEach((b) => b.addEventListener("click", () => {
-      this.request({ kind: "step", to: Number(b.dataset.i) });
-    }));
-    this.el.next.addEventListener("click", () => {
-      if (this.step < 3) this.request({ kind: "step", to: this.step + 1 });
-    });
+    this.root.querySelectorAll<HTMLElement>(".step").forEach((b) => b.addEventListener("click", () => this.go(Number(b.dataset.i))));
     this.root.querySelectorAll<HTMLElement>("[data-cta]").forEach((b) => b.addEventListener("click", () => {
       if (this.release.live && this.release.primary) { location.href = this.release.primary.file; return; }
-      if (this.step === 3) { this.root.querySelector<HTMLInputElement>("#cfg-email")?.focus(); return; }
-      this.request({ kind: "step", to: 3 });
+      this.go(3);
+      window.setTimeout(() => this.root.querySelector<HTMLInputElement>("#cfg-email")?.focus({ preventScroll: true }), 900);
     }));
-    this.paintTicker();
   }
 
-  private buildOptions() {
-    const a = this.arm();
-    this.el.opts.innerHTML = a.elbowAlts.map((o, i) => {
-      const v = verdict(o.elbow);
-      return `<button class="opt${i === this.ei[this.pi] ? " on" : ""}" data-i="${i}">
+  private paintCarry() {
+    this.el.carryrows.querySelectorAll<HTMLElement>(".ld").forEach((b, i) => {
+      b.classList.toggle("on", i === this.pi);
+      b.querySelector(".rm")!.textContent = `${fmtKg(this.knee(i).mass)} robot`;
+    });
+  }
+
+  private buildKnee() {
+    const r = this.robot();
+    const base = this.knee(this.pi, r.kneeAlts.findIndex((k) => k.chosen));
+    this.el.opts.innerHTML = r.kneeAlts.map((o, i) => {
+      const v = verdict(o.knee);
+      const extra = o.chosen ? " · pyros's pick"
+        : ` · ${o.mass > base.mass ? "+" : "−"}${fmtKg(Math.abs(o.mass - base.mass))} robot`;
+      return `<button class="opt${i === this.ki[this.pi] ? " on" : ""}" data-i="${i}">
         <span class="n">${String(i + 1).padStart(2, "0")}</span>
         <span class="pt">${esc(o.part)}</span>
-        <span class="pc">${Math.round(o.elbow.load)}%</span>
-        <span class="vd"><i style="background:${VCOL[v]}"></i>${esc(verdictText(o.elbow))}${o.chosen ? " · pyros's pick" : ""}</span>
+        <span class="pc">${Math.round(o.knee.load)}%</span>
+        <span class="vd"><i style="background:${VCOL[v]}"></i>${esc(verdictText(o.knee))}${esc(extra)}</span>
       </button>`;
     }).join("");
     this.el.opts.querySelectorAll<HTMLElement>(".opt").forEach((b) => b.addEventListener("click", () => {
-      if (this.step === 1) this.request({ kind: "pick", i: Number(b.dataset.i) });
+      const k = Number(b.dataset.i);
+      this.request(() => this.pickKnee(k));
     }));
   }
 
-  private paintTicker() {
-    const spacing = this.mob ? 120 : 170;
-    const cx = this.stage.centerX * this.vw;
-    this.el.track.style.transform = `translateX(${cx - this.tickerPos * spacing}px)`;
-    this.el.ticklabel.style.left = `${cx}px`;
-    this.el.track.querySelectorAll<HTMLElement>(".tk").forEach((b, i) => {
-      b.style.left = `${i * spacing}px`;
-      b.classList.toggle("on", i === this.pi);
-      const mass = fmtKg(this.option(i).mass);
-      b.querySelector(".sb")!.textContent = i === this.pi ? `${mass} arm · ${this.arm(i).brands.join(" + ")}` : `${mass} arm`;
-    });
-  }
-
-  /** The line under the current step, `t` of the way from `from`. */
-  private setBar(i: number, t = 1, from?: number) {
-    for (const nav of this.root.querySelectorAll<HTMLElement>(".steps")) {
-      const steps = nav.querySelectorAll<HTMLElement>(".step");
-      const bar = nav.querySelector<HTMLElement>(".bar")!;
-      const a = steps[from ?? i], b = steps[i];
-      bar.style.transform = `translateX(${lerp(a.offsetLeft, b.offsetLeft, t)}px)`;
-      bar.style.width = `${lerp(a.offsetWidth, b.offsetWidth, t)}px`;
-      steps.forEach((s, k) => s.classList.toggle("on", k === i));
-    }
-    if (i < 3) this.el.nextlabel.textContent = `Next: ${STEP_NAMES[i + 1]}`;
-  }
-
   // ---------- layout
+  private featureLen() { return this.vh * 0.7; }
+
   layout() {
     this.vw = window.innerWidth; this.vh = window.innerHeight;
     this.mob = this.vw <= 600; this.tab = this.vw <= 1100;
-    this.hdr = this.root.querySelector<HTMLElement>(".hd")!.getBoundingClientRect().bottom;
+    this.hdr = this.el.hd.getBoundingClientRect().height;
     this.stage.resize(this.vw, this.vh);
-    const s = this.stage, hero = this.el.hero, elbow = this.el.elbow;
-    this.tickTop = this.vh - (this.mob ? 92 : this.tab ? 108 : 122);
-    this.el.ticker.style.top = `${this.tickTop}px`;
+    // the last vh is where the spec sheet slides over the pinned copy
+    this.el.s3.style.height = `${2 * this.vh + this.shots.length * this.featureLen()}px`;
+    this.tops = [this.el.s1, this.el.s2, this.el.s3, this.el.s4].map((s) => s.getBoundingClientRect().top + window.scrollY);
+    const s = this.stage;
     if (!this.tab) {
-      hero.style.top = `${this.hdr + Math.max(24, (this.vh - this.hdr - hero.offsetHeight) / 2 - 24)}px`;
-      this.heroRight = hero.getBoundingClientRect().right;
-      s.centerX = 0.69; s.carW = 0.4; s.carH = 0.6;
-      s.centerY = (this.hdr + (this.tickTop - 48 - this.hdr) / 2) / this.vh;
-      s.focusX = 0.36; s.focusY = 0.5;
-      Object.assign(elbow.style, { right: "56px", top: `${this.hdr + Math.max(16, (this.vh - this.hdr - elbow.offsetHeight) / 2)}px` });
+      s.centerX = 0.56; s.carW = 0.34; s.carH = 0.78;
+      s.centerY = (this.hdr + (this.vh - this.hdr) / 2 + 8) / this.vh;
+      s.focusX = 0.36; s.focusY = 0.52;
     } else {
-      hero.style.top = `${this.hdr + 22}px`;
-      this.heroRight = 0;
-      const top = this.hdr + 22 + hero.offsetHeight + 8, bottom = this.tickTop - 44;
-      s.centerX = 0.5; s.carW = this.mob ? 0.9 : 0.72;
-      s.carH = Math.max(0.2, (bottom - top) / this.vh);
+      const heroB = this.el.hero.getBoundingClientRect().bottom + window.scrollY;
+      const carryT = this.el.carry.getBoundingClientRect().top + window.scrollY;
+      const top = heroB + 12, bottom = carryT - 16;
+      s.centerX = 0.5; s.carW = this.mob ? 0.8 : 0.6;
+      s.carH = Math.max(0.25, (bottom - top) / this.vh);
       s.centerY = (top + bottom) / 2 / this.vh;
-      const et = this.vh - elbow.offsetHeight - (this.mob ? 16 : 28);
-      Object.assign(elbow.style, { right: "", top: `${et}px` });
-      s.focusX = 0.5; s.focusY = (this.hdr + et) / 2 / this.vh;
+      const kneeTop = this.vh - this.el.knee.offsetHeight - (this.mob ? 16 : 28);
+      s.focusX = 0.5; s.focusY = (this.hdr + kneeTop) / 2 / this.vh;
     }
-    this.placeSpecs();
-    this.setBar(this.step);
-    this.paintTicker();
-    this.setFraming(this.framing, this.si);
+    this.sy = window.scrollY;
+    this.stillKey = "";
   }
 
-  // ---------- frame loop
-  private tickFrame(now: number) {
-    const a = this.arrow;
-    a.x += (a.tx - a.x) * 0.22; a.y += (a.ty - a.y) * 0.22;
-    const want = a.tx < this.stage.centerX * this.vw ? 180 : 0;
-    a.rot += (want - a.rot) * 0.18;
-    a.vis += ((this.overArm(a.tx, a.ty) ? 1 : 0) - a.vis) * 0.14;
-    this.el.arrow.style.transform = `translate(${a.x + 14}px, ${a.y + 12}px) rotate(${a.rot}deg)`;
-    this.el.arrow.style.opacity = String(a.vis * a.ghost);
+  // ---------- every frame: the scroll drives it all
+  private tick(now: number) {
+    const y = window.scrollY;
+    this.sy += (y - this.sy) * 0.22;
+    if (Math.abs(y - this.sy) < 0.5) this.sy = y;
+    const sy = this.sy, vh = this.vh, s = this.stage;
+    const [, t1, t2, t3] = this.tops;
+    // the hero's copy goes as the camera starts down
+    const fade = String(1 - ease.inOutCubic(smooth01(0.05 * vh, 0.5 * vh, sy)));
+    this.el.hero.style.opacity = fade;
+    this.el.carry.style.opacity = fade;
+    this.el.cue.style.opacity = fade;
+    // 1 → 2: down onto the knee, its covers turning to glass
+    s.zoom = ease.inOutCubic(smooth01(t1 - 0.9 * vh, t1, sy));
+    s.ghost = ease.inOutCubic(smooth01(t1 - 0.3 * vh, t1 + 0.2 * vh, sy));
+    // 2 → 3: closer, then the IDE opens out of the knee
+    s.push = 0.22 * ease.outCubic(smooth01(t2 - 1.3 * vh, t2 - 0.2 * vh, sy));
+    this.open = smooth01(t2 - 0.85 * vh, t2 - 0.1 * vh, sy);
+    this.paintInside();
+    this.el.knee.style.opacity = String(clamp(1 - this.open * 2.2, 0, 1));
+    // the veil behind the knee's list
+    this.el.veil.style.opacity = String(smooth01(t1 - 0.5 * vh, t1, sy) * clamp(1 - this.open * 2, 0, 1));
+    // 3: one feature per stretch of scroll
+    const f = clamp(Math.floor((y - t2) / this.featureLen()), 0, this.shots.length - 1);
+    if (f !== this.want) { this.want = f; void this.runShots(); }
+    // 4: the spec sheet; make it ready before it shows
+    const sheetTop = t3 - y;
+    if (sheetTop < vh * 1.6) void this.prepareBuild();
+    this.el.hd.classList.toggle("light", sheetTop <= this.hdr);
+    // the step under the header
+    const at = sheetTop < vh * 0.5 ? 3 : t2 - y < vh * 0.5 ? 2 : t1 - y < vh * 0.5 ? 1 : 0;
+    if (at !== this.active) this.setActive(at);
+    // the knee's landing spin, after a swap
     if (this.zoomAt) {
       const t = (now - this.zoomAt) / 1000;
-      if (t >= 3.2) { this.zoomAt = 0; }
-      else {
-        const deg = t < 0.3 ? 95 * t * t / 0.6 : 14.25 + 95 * (t - 0.3) - 95 * (t - 0.3) ** 2 / 5.8;
-        this.stage.spin = this.spinFrom + (deg * Math.PI) / 180;
-      }
+      if (t >= 3.2) this.zoomAt = 0;
+      else s.spin = this.spinFrom + ((t < 0.3 ? 95 * t * t / 0.6 : 14.25 + 95 * (t - 0.3) - 95 * (t - 0.3) ** 2 / 5.8) * Math.PI) / 180;
     }
-    // the stage is hidden behind the IDE on step 3 and the light panel on step 4
-    if (this.step < 2 || this.busy) this.stage.frame(now);
+    // draw only while something of the stage shows
+    if (this.open < 1 && sheetTop > 0) s.frame(now);
   }
 
-  /** Whether a point is over the arm's part of the stage, where a click steps the payload. */
-  private overArm(x: number, y: number) {
-    return this.step === 0 && !this.busyStep && !this.tab && x > this.heroRight + 40 && y > this.hdr + 10 && y < this.tickTop - 50;
+  private paintInside() {
+    const inside = this.el.inside, frame = this.el.frame;
+    if (this.open <= 0) { inside.style.clipPath = "circle(0px at 50% 50%)"; inside.style.visibility = "hidden"; return; }
+    inside.style.visibility = "visible";
+    if (this.open >= 1) { inside.style.clipPath = "none"; frame.style.transform = ""; return; }
+    const p = this.stage.toScreen(this.stage.focus());
+    const rim = this.stage.focusRadiusPx();
+    const far = Math.hypot(Math.max(p.x, this.vw - p.x), Math.max(p.y, this.vh - p.y));
+    const t = ease.inOutCubic(this.open);
+    const r = lerp(rim * 0.92, far, t);
+    inside.style.clipPath = `circle(${r}px at ${p.x}px ${p.y}px)`;
+    frame.style.transformOrigin = `${p.x}px ${p.y}px`;
+    frame.style.transform = `scale(${lerp(1.6, 1, ease.outCubic(this.open))})`;
   }
 
-  // ---------- input
-  private bind() {
-    this.root.addEventListener("pointermove", (e) => { this.arrow.tx = e.clientX; this.arrow.ty = e.clientY; });
-    this.root.addEventListener("pointerleave", () => { this.arrow.tx = -100; this.arrow.ty = -100; });
-    this.el.stagehit.addEventListener("click", (e) => {
-      if (!this.overArm(e.clientX, e.clientY)) return;
-      this.request({ kind: "opt", dir: e.clientX < this.stage.centerX * this.vw ? -1 : 1 });
-    });
-    this.root.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
-    this.root.addEventListener("touchstart", (e) => { const t = e.touches[0]; this.touch = { x: t.clientX, y: t.clientY }; }, { passive: true });
-    this.root.addEventListener("touchend", (e) => {
-      if (!this.touch) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - this.touch.x, dy = t.clientY - this.touch.y;
-      this.touch = null;
-      if (this.step === 3) return;
-      if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.2 * Math.abs(dy)) this.request({ kind: "opt", dir: dx < 0 ? 1 : -1 });
-      else if (Math.abs(dy) >= 50 && Math.abs(dy) > 1.2 * Math.abs(dx)) this.request({ kind: "opt", dir: dy < 0 ? 1 : -1 });
-    });
-    window.addEventListener("keydown", this.onKeyBound);
-    window.addEventListener("resize", this.onResizeBound);
+  private setActive(i: number) {
+    this.active = i;
+    const steps = this.el.hd.querySelectorAll<HTMLElement>(".step");
+    const bar = this.el.hd.querySelector<HTMLElement>(".bar")!;
+    const b = steps[i];
+    bar.style.transform = `translateX(${b.offsetLeft}px)`;
+    bar.style.width = `${b.offsetWidth}px`;
+    steps.forEach((st, k) => st.classList.toggle("on", k === i));
   }
 
-  private onWheel(e: WheelEvent) {
-    if (this.step === 3) return;           // the summary scrolls natively
-    e.preventDefault();
-    const now = performance.now();
-    const v = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    if (Math.abs(v) < 2) return;
-    const dir = Math.sign(v);
-    const w = this.wheel;
-    const fresh = now - w.t > 180 || dir !== w.dir ||
-      (Math.abs(v) >= 12 && Math.abs(v) > 1.6 * w.last && now - w.start > 250);
-    w.t = now; w.last = Math.abs(v);
-    if (!fresh) return;
-    w.dir = dir; w.start = now;
-    this.request({ kind: "opt", dir });
+  /** Scroll to a section, at the point where its move has finished. */
+  private go(i: number) {
+    const top = i === 0 ? 0 : i === 2 ? this.tops[2] + 2 : this.tops[i];
+    window.scrollTo({ top, behavior: "smooth" });
   }
 
-  private onKey(e: KeyboardEvent) {
-    const tag = (e.target as HTMLElement)?.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
-    if (this.step === 3) return;
-    let dir = 0;
-    if (["ArrowDown", "PageDown", "ArrowRight"].includes(e.key)) dir = 1;
-    if (["ArrowUp", "PageUp", "ArrowLeft"].includes(e.key)) dir = -1;
-    if (!dir) return;
-    e.preventDefault();
-    this.request({ kind: "opt", dir });
+  // ---------- picks: one running, the newest waiting
+  private request(job: () => Promise<void>) {
+    if (this.busy) { this.queued = job; return; }
+    void this.run(job);
   }
 
-  // ---------- the request queue: one running, the newest one waiting
-  request(r: Req) {
-    if (this.busy) { this.queued = r; return; }
-    void this.run(r);
-  }
-
-  private async run(r: Req) {
+  private async run(job: () => Promise<void>) {
     this.busy = true;
-    try {
-      if (r.kind === "step") await this.goStep(r.to);
-      else {
-        const opts = this.step === 0 ? this.data.arms.length : this.step === 1 ? this.arm().elbowAlts.length : this.shots.length;
-        const cur = this.step === 0 ? this.pi : this.step === 1 ? this.ei[this.pi] : this.si;
-        const to = r.kind === "pick" ? r.i : clamp(cur + r.dir, 0, opts - 1);
-        if (to !== cur) {
-          // options can't step faster than one per 1.1 s
-          const gap = 1100 - (performance.now() - this.lastStep);
-          if (r.kind === "opt" && gap > 0) await wait(gap / 1000);
-          this.lastStep = performance.now();
-          if (this.step === 0) await this.pickPayload(to);
-          else if (this.step === 1) await this.pickElbow(to);
-          else if (this.step === 2) await this.pickShot(to);
-        }
-      }
-    } finally {
+    try { await job(); } finally {
       this.busy = false;
       const q = this.queued;
       this.queued = null;
@@ -334,69 +291,67 @@ export class Director {
     }
   }
 
-  // ---------- step 1: payload
+  /** A payload: the new robot opens in a circle from the old one's middle. */
   private async pickPayload(to: number) {
-    const from = this.pi;
-    const next = await this.armView(to, this.ei[to]);
-    const a = this.arrow;
-    void tween(0.55, (_, raw) => { a.ghost = 1 - 0.75 * Math.sin(Math.PI * raw); }, { delay: 0.05 });
+    if (to === this.pi) return;
+    const next = await this.robotView(to, this.ki[to]);
     this.pi = to;
-    void tween(0.62, (t) => { this.tickerPos = lerp(from, to, t); this.paintTicker(); }, { ease: ease.glide });
-    await wait(0.1);
-    // the old arm stays behind as a still; the new one opens in a circle from the arm's centre
+    this.paintCarry();
+    this.buildKnee();
     this.stage.frame();
     const back = this.el.back, front = this.el.front;
     this.stage.snapshot(this.el.snap as HTMLCanvasElement);
     back.style.display = "block";
-    this.stage.setArm(next);
-    this.buildOptions();
+    this.stage.setRobot(next);
     const cx = this.stage.centerX * this.vw, cy = this.stage.centerY * this.vh;
-    const far = Math.max(...[[0, 0], [this.vw, 0], [0, this.vh], [this.vw, this.vh]].map(([x, y]) => Math.hypot(x - cx, y - cy)));
-    await tween(0.53, (_, raw) => {
-      const r = (PAYLOAD_R(raw * 0.53) / 316) * far;
-      front.style.clipPath = `circle(${r}px at ${cx}px ${cy}px)`;
+    const far = Math.max(...[[0, 0], [this.vw, 0], [0, this.vh], [this.vw, this.vh]].map(([x, yy]) => Math.hypot(x - cx, yy - cy)));
+    await tween(0.6, (_, raw) => {
+      front.style.clipPath = `circle(${(PAYLOAD_R(raw * 0.53) / 316) * far}px at ${cx}px ${cy}px)`;
     });
     front.style.clipPath = "";
     back.style.display = "none";
+    void this.robotViewsAround();
   }
 
-  // ---------- step 2: the elbow's actuator
-  private async pickElbow(to: number) {
+  private async robotViewsAround() {
+    for (let k = 0; k < this.robot().kneeAlts.length; k++) await this.robotView(this.pi, k);
+  }
+
+  /** A knee actuator: the old one spins up under a dip, the new one lands. */
+  private async pickKnee(to: number) {
+    if (to === this.ki[this.pi]) return;
     this.el.opts.querySelectorAll<HTMLElement>(".opt").forEach((c, k) => c.classList.toggle("on", k === to));
-    const next = await this.armView(this.pi, to);
+    const next = await this.robotView(this.pi, to);
     this.zoomAt = 0;
     const dip = this.el.dip;
     const placeDip = () => {
-      const p = this.stage.toScreen(this.stage.elbow());
-      const r = this.stage.elbowRadiusPx() * 1.7;
+      const p = this.stage.toScreen(this.stage.focus());
+      const r = this.stage.focusRadiusPx() * 1.7;
       Object.assign(dip.style, { width: `${2 * r}px`, height: `${2 * r}px`, transform: `translate(${p.x - r}px, ${p.y - r}px)` });
     };
     placeDip();
     const s0 = this.stage.spin;
     void tween(0.36, (_, raw) => { placeDip(); dip.style.opacity = String(0.95 * Math.sin(Math.PI * raw)); }, { delay: 0.05 });
-    // the old one spins up under the dip
     await tween(0.22, (_, raw) => {
       const t = raw * 0.22;
       this.stage.spin = s0 + 0.5 * ((1400 * Math.PI) / 180) * t * t;
     }, { delay: 0.12 });
-    // swapped; the new one lands from 210° and stops dead
-    this.ei[this.pi] = to;
-    this.stage.setArm(next);
-    this.paintTicker();
-    await tween(0.3, (_, raw) => {
-      this.stage.spin = ((210 * Math.PI) / 180) * (1 - raw) ** 2;
-    });
+    this.ki[this.pi] = to;
+    this.stage.setRobot(next);
+    this.paintCarry();
+    await tween(0.3, (_, raw) => { this.stage.spin = ((210 * Math.PI) / 180) * (1 - raw) ** 2; });
     this.stage.spin = 0;
+    this.spinFrom = 0;
+    this.zoomAt = performance.now();
   }
 
-  // ---------- step 3: inside the IDE
-  private setFraming(f: number, top: number) {
-    this.framing = f;
-    const s = this.shots[top];
-    this.el.frame.querySelectorAll<HTMLElement>(".shot").forEach((el) => {
-      el.style.transformOrigin = `${s.fx * 100}% ${s.fy * 100}%`;
-      el.style.transform = `scale(${f === 0 ? 1 : 1.45})`;
-    });
+  // ---------- the IDE: a feature per stretch of scroll
+  private async runShots() {
+    if (this.shotBusy) return;
+    this.shotBusy = true;
+    try {
+      while (this.want !== this.si) await this.pickShot(this.want);
+    } finally { this.shotBusy = false; }
   }
 
   private paintShot(i: number) {
@@ -412,250 +367,97 @@ export class Director {
     const words = [this.el.inhead, this.el.intext];
     this.el.dashes.querySelectorAll("i").forEach((d, k) => d.classList.toggle("on", k === to));
     this.el.feats.querySelectorAll(".feat").forEach((d, k) => d.classList.toggle("on", k === to));
-    void this.fade(words, 0, 0.22);
-    await wait(0.13);
-    this.setFraming(1, to);
-    shots.forEach((el, k) => { el.style.zIndex = k === to ? "2" : k === this.si ? "1" : "0"; el.style.visibility = k === to || k === this.si ? "visible" : "hidden"; });
-    const cx = this.vw * (this.tab ? 0.5 : 0.62), cy = this.vh / 2, half = Math.hypot(this.vw, this.vh) / 2;
+    words.forEach((w) => { w.style.transition = "opacity 0.2s"; w.style.opacity = "0"; });
+    const s = this.shots[to];
+    shots.forEach((el, k) => {
+      el.style.zIndex = k === to ? "2" : k === this.si ? "1" : "0";
+      el.style.visibility = k === to || k === this.si ? "visible" : "hidden";
+    });
+    shots[to].style.transformOrigin = `${s.fx * 100}% ${s.fy * 100}%`;
     shots[to].style.clipPath = "circle(0px at 50% 50%)";
-    await wait(0.12);
-    this.paintShot(to);
-    void this.fade(words, 1, 0.45, [0.25, 0.32]);
-    await tween(0.99, (_, raw) => {
+    const cx = this.vw * (this.tab ? 0.5 : 0.64), cy = this.vh / 2, half = Math.hypot(this.vw, this.vh) / 2;
+    window.setTimeout(() => {
+      this.paintShot(to);
+      words.forEach((w) => { w.style.transition = "opacity 0.45s"; w.style.opacity = "1"; });
+    }, 240);
+    await tween(0.9, (_, raw) => {
       const r = (SHOT_R(raw * 0.99) / 316) * half * 1.3;
       shots[to].style.clipPath = `circle(${r}px at ${cx}px ${cy}px)`;
+      shots[to].style.transform = `scale(${lerp(1.08, 1, ease.outCubic(raw))})`;
     });
     shots[to].style.clipPath = "";
+    shots[to].style.transform = "";
     this.si = to;
     shots.forEach((el, k) => { el.style.visibility = k === to ? "visible" : "hidden"; });
   }
 
-  // ---------- steps
-  private fade(nodes: Iterable<HTMLElement>, to: number, dur: number, delays: number[] = [], e = ease.outCubic, lift = 0) {
-    return Promise.all([...nodes].map((n, k) => {
-      const from = Number(getComputedStyle(n).opacity);
-      return tween(dur, (t) => {
-        n.style.opacity = String(lerp(from, to, t));
-        if (lift) n.style.translate = `0 ${lift * (to > from ? 1 - t : t)}px`;
-      }, { delay: delays[k] ?? 0, ease: e });
-    }));
-  }
-
-  private show(n: HTMLElement, on: boolean) {
-    n.style.opacity = on ? "1" : "0";
-    n.style.pointerEvents = on ? "auto" : "none";
-    n.style.translate = "";
-  }
-
-  /** Put the dark scene straight into step `s`. */
-  private setStepState(s: number) {
-    const st = this.stage;
-    st.zoom = s >= 1 ? 1 : 0;
-    st.ghost = s >= 1 ? 1 : 0;
-    st.push = s >= 2 ? 0.22 : 0;
-    this.show(this.el.hero, s === 0);
-    this.show(this.el.ticker, s === 0);
-    this.el.ticker.style.pointerEvents = "none";
-    this.show(this.el.elbow, s === 1);
-    this.show(this.el.veil, s === 1);
-    this.show(this.el.incopy, s === 2);
-    this.el.inside.style.clipPath = s === 2 ? "none" : "circle(0px at 50% 50%)";
-    this.el.frame.style.transform = "";
-    if (s === 2) { this.setFraming(0, this.si); this.paintShot(this.si); }
-    this.step = s;
-    this.setBar(s);
-  }
-
-  private async goStep(to: number) {
-    if (to === this.step) return;
-    if (to === 3) return this.toBuild();
-    if (this.step === 3) return this.fromBuild(to);
-    // walk one step at a time
-    while (this.step !== to) {
-      const next = this.step + Math.sign(to - this.step);
-      await this.transition(this.step, next);
-    }
-  }
-
-  private async transition(from: number, to: number) {
-    const st = this.stage;
-    this.busyStep = true;
-    const bar = tween(0.6, (t) => this.setBar(to, t, from), { ease: ease.outCubic });
-    const { hero, ticker, elbow, incopy } = this.el;
-    const out = (n: HTMLElement) => { n.style.pointerEvents = "none"; return this.fade([n], 0, 0.4, [], ease.outCubic, -10); };
-    const inn = async (n: HTMLElement, delay: number) => { await this.fade([n], 1, 0.6, [delay], ease.outCubic, 14); n.style.pointerEvents = "auto"; };
-    if (from === 0 && to === 1) {
-      void out(hero); void out(ticker);
-      void this.fade([this.el.veil], 1, 0.8, [0.9]);
-      void tween(1.35, (t) => { st.zoom = t; }, { delay: 0.35, ease: ease.inOutQuart });
-      void tween(0.7, (t) => { st.ghost = t; }, { delay: 1.3, ease: ease.inOutCubic });
-      await inn(elbow, 1.15);
-      this.spinFrom = st.spin;
-      this.zoomAt = performance.now();
-    } else if (from === 1 && to === 0) {
-      void out(elbow); void this.fade([this.el.veil], 0, 0.5);
-      this.zoomAt = 0;
-      void tween(0.5, (t) => { st.ghost = 1 - t; }, { ease: ease.inOutCubic });
-      await tween(1.35, (t) => { st.zoom = 1 - t; }, { delay: 0.2, ease: ease.inOutQuart });
-      st.spin = 0;
-      await Promise.all([inn(hero, 0), inn(ticker, 0.1)]);
-      ticker.style.pointerEvents = "none";
-    } else if (from === 1 && to === 2) {
-      void out(elbow); void this.fade([this.el.veil], 0, 0.5, [0.4]);
-      this.setFraming(0, this.si);
-      this.paintShot(this.si);
-      const frame = this.el.frame, inside = this.el.inside;
-      void tween(1.3, (t) => { st.push = 0.22 * t; }, { ease: ease.outCubic });
-      await wait(0.42);
-      await tween(0.65, (_, raw) => {
-        const p = st.toScreen(st.elbow());
-        const rim = st.elbowRadiusPx();
-        const v = INSIDE_R(raw * 0.65);
-        const r = Math.min((v / 25) * rim, 1.2 * Math.hypot(this.vw, this.vh));
-        inside.style.clipPath = `circle(${r}px at ${p.x}px ${p.y}px)`;
-        frame.style.transformOrigin = `${p.x}px ${p.y}px`;
-        frame.style.transform = `scale(${Math.max(1, 330 / v) ** 0.45})`;
-      });
-      inside.style.clipPath = "none";
-      frame.style.transformOrigin = "50% 50%";
-      void tween(0.25, (t) => { frame.style.transform = `scale(${lerp(1.02, 1, t)})`; }, { ease: ease.outCubic });
-      await inn(incopy, 0.1);
-    } else if (from === 2 && to === 1) {
-      void out(incopy);
-      const frame = this.el.frame, inside = this.el.inside;
-      await wait(0.2);
-      void tween(1.1, (t) => { st.push = 0.22 * (1 - t); }, { delay: 0.3, ease: ease.inOutCubic });
-      await tween(0.65, (_, raw) => {
-        const p = st.toScreen(st.elbow());
-        const rim = st.elbowRadiusPx();
-        let v = INSIDE_R((1 - raw) * 0.65);
-        if (raw > 0.85) v *= (1 - raw) / 0.15;
-        const r = Math.min((v / 25) * rim, 1.2 * Math.hypot(this.vw, this.vh));
-        inside.style.clipPath = `circle(${Math.max(0, r)}px at ${p.x}px ${p.y}px)`;
-        frame.style.transformOrigin = `${p.x}px ${p.y}px`;
-        frame.style.transform = `scale(${Math.max(1, 330 / Math.max(v, 1)) ** 0.45})`;
-      });
-      inside.style.clipPath = "circle(0px at 50% 50%)";
-      void this.fade([this.el.veil], 1, 0.5);
-      await inn(elbow, 0.35);
-    }
-    await bar;
-    this.step = to;
-    this.busyStep = false;
-  }
-
-  // ---------- step 4: build
-  private async still(): Promise<string> {
-    const k = this.key();
-    let url = this.stills.get(k);
-    if (!url) {
-      const src: THREE.Group = await preload(`/robot/${this.option().glb}`);
-      url = await lightStill(src, this.arm().jointInfo, this.joints(), 1600, 1150);
-      this.stills.set(k, url);
-    }
-    return url;
-  }
-
-  /** The summary at the top left, the render under it, the spec sheet beside it (or below, on narrow screens). */
-  private placeSpecs() {
-    const sum = this.el.sum, still = this.el.still, specs = this.el.specs;
-    const top = this.hdr + (this.tab ? 22 : 40);
-    sum.style.top = `${top}px`;
-    const below = top + sum.offsetHeight + 12;
-    if (this.tab) {
-      const w = this.mob ? this.vw * 0.96 : Math.min(this.vw * 0.84, this.vh - this.hdr);
-      const h = w * 0.62;
-      Object.assign(still.style, { width: `${w}px`, height: `${h}px`, left: `${(this.vw - w) / 2}px`, top: `${below}px` });
-      const sw = Math.min(640, this.vw - (this.mob ? 32 : 56));
-      Object.assign(specs.style, { width: `${sw}px`, left: `${(this.vw - sw) / 2}px`, top: `${below + h + 8}px`, paddingBottom: "40px" });
-      return;
-    }
-    const sw = Math.min(520, this.vw * 0.36);
-    const sx = this.vw - sw - 56;
-    const w = sx - 72, h = this.vh - below - 24;
-    Object.assign(still.style, { width: `${w}px`, height: `${h}px`, left: "28px", top: `${below}px` });
-    const sh = specs.offsetHeight, room = this.vh - this.hdr - 24;
-    Object.assign(specs.style, { width: `${sw}px`, left: `${sx}px`,
-      top: `${this.hdr + 12 + Math.max(0, (room - sh) / 2)}px`, paddingBottom: sh > room ? "32px" : "" });
+  // ---------- 4: the spec sheet
+  private async prepareBuild() {
+    const key = `${this.pi}:${this.ki[this.pi]}`;
+    if (this.stillBusy || key === this.stillKey) return;
+    this.stillBusy = true;
+    try {
+      this.fillSpecs();
+      const r = this.robot(), o = this.knee();
+      const [src, tote] = await Promise.all([preload(`/robot/${o.glb}`), preload(`/robot/${r.tote.glb}`)]);
+      const copy = makeRobot(src, tote, { info: r.jointInfo, pose: this.data.pose, dims: this.data.dims, tote: r.tote, knee: o.knee });
+      const url = await lightStill(copy, this.tab ? 1000 : 1200, this.tab ? 1200 : 1500);
+      const img = this.el.stillimg as HTMLImageElement;
+      img.src = url;
+      await img.decode().catch(() => {});
+      this.stillKey = key;
+    } finally { this.stillBusy = false; }
   }
 
   private fillSpecs() {
-    const a = this.arm(), o = this.option();
+    const r = this.robot(), o = this.knee();
     const js = o.joints;
     const held = js.filter((j) => verdict(j) === "ok").length;
-    const parts = a.bom.reduce((n, r) => n + r.qty, 0);
-    const v = verdict(o.elbow);
     const over = js.filter((j) => verdict(j) === "over");
     const near = js.filter((j) => verdict(j) === "near");
-    const names = (l: JointLoad[]) => l.map((j) => JOINT_LABEL[j.joint].toLowerCase()).join(" and ");
+    const names = (l: JointLoad[]) => {
+      const n = l.map((j) => JOINT_LABEL[j.joint].toLowerCase());
+      return n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}` : n[0];
+    };
+    const bom = this.bom();
+    const has = (l: JointLoad[]) => (l.length > 1 ? "have" : "has");
+    const fix = `<button data-fix>Choose another knee</button>`;
     const verdictLine = over.length
-      ? `<p class="verdict"><i style="background:var(--over)"></i>The ${names(over)} can't hold it. <button data-fix>Choose another actuator</button></p>`
+      ? `<p class="verdict"><i style="background:var(--over)"></i>The ${names(over)} can't hold it. ${over.some((j) => j.joint === "knee") ? fix : ""}</p>`
       : near.length
-        ? `<p class="verdict"><i style="background:var(--near)"></i>It holds, but the ${names(near)} has too little margin. <button data-fix>Choose another actuator</button></p>`
+        ? `<p class="verdict"><i style="background:var(--near)"></i>It holds, but the ${names(near)} ${has(near)} too little margin. ${near.some((j) => j.joint === "knee") ? fix : ""}</p>`
         : `<p class="verdict"><i style="background:var(--ok)"></i>Every joint holds its load.</p>`;
-    this.el.sum.innerHTML = `<span class="label">Your arm</span><h2>${esc(fmtKg(a.payload))} at ${this.data.reach} m</h2>
-      <p class="sub">${esc(fmtKg(o.mass))}, built from ${esc(a.brands.join(" and "))} actuators</p>${verdictLine}`;
-    this.el.sum.querySelector("[data-fix]")?.addEventListener("click", () => this.request({ kind: "step", to: 1 }));
+    this.el.sum.innerHTML = `<span class="label">Your robot</span><h2>Carries ${esc(fmtKg(r.payload))}</h2>
+      <p class="sub">A ${this.data.height} m humanoid, ${esc(fmtKg(o.mass))}, built from ${esc(names2(bom.brands))} actuators.</p>${verdictLine}`;
+    this.el.sum.querySelector("[data-fix]")?.addEventListener("click", () => this.go(1));
     const row = (k: string, val: string) => `<div class="rowx"><span>${k}</span><b>${val}</b></div>`;
+    const v = verdict(o.knee);
+    const parts = bom.parts.reduce((n, b) => n + b.qty, 0);
     const cta = this.release.live && this.release.primary
       ? `<a class="pill" href="${esc(this.release.primary.file)}">Download pyros</a><a class="textlink" href="/docs">Read the docs</a>`
       : `<form><input type="email" required placeholder="Your email" aria-label="Email" id="cfg-email"><button class="pill" type="submit">Get early access</button></form><span class="msg" data-el="msg"></span>`;
     this.el.specs.innerHTML = `
-      <div class="sec"><span class="label">The arm</span>
-        ${row("Payload", `${esc(fmtKg(a.payload))} at ${this.data.reach} m`)}
+      <div class="blk"><span class="label">The robot</span>
+        ${row("Height", `${this.data.height} m`)}
         ${row("Mass", esc(fmtKg(o.mass)))}
-        ${a.gripper ? row("Gripper", esc(a.gripper)) : ""}
-        ${row("Elbow", `${esc(o.part)} &nbsp;<span style="color:${v === "ok" ? "inherit" : VCOL[v]}">${Math.round(o.elbow.load)}%</span>`)}
+        ${row("Carries", esc(fmtKg(r.payload)))}
+        ${row("Battery", `${r.battery.toLocaleString("en")} Wh, ${r.runtime} h walking at ${r.speed} m/s`)}
+        ${row("Knee", `${esc(o.part)} &nbsp;<span style="color:${v === "ok" ? "inherit" : VCOL[v]}">${Math.round(o.knee.load)}%</span>`)}
       </div>
-      <div class="sec"><span class="label">Worst-case torque, % of rating</span>
+      <div class="blk"><span class="label">Worst-case torque, % of rating</span>
         <div class="torque">${js.map((j) => row(JOINT_LABEL[j.joint],
           `<span style="color:${verdict(j) === "ok" ? "inherit" : VCOL[verdict(j)]}">${Math.round(j.load)}%</span>`)).join("")}</div>
       </div>
-      <div class="sec"><span class="label">To build it</span>
-        ${row("Actuators to order", `${parts}`)}
-        ${row("Parts to make", `${a.made}`)}
-        ${row("Files", "STEP, STL, URDF, BOM")}
+      <div class="blk"><span class="label">To build it</span>
+        ${row("Actuators to order", `${parts}, ${bom.parts.length} kinds`)}
+        ${row("Knee margin", `${margin(o.knee) === Infinity ? "–" : `${margin(o.knee).toFixed(2)}×`}`)}
+        ${row("Files", "URDF, ros2_control, Gazebo, BOM")}
       </div>
       <div class="cta">${cta}</div>
-      <p class="note">${held} of ${js.length} joints within pyros's margin. Every number on this page is pyros's own output for this arm.</p>`;
-    this.placeSpecs();
+      <p class="note">${held} of ${js.length} joints within pyros's margin. The joints, parts and loads are pyros's own output for this robot; the covers are drawn for this page.</p>`;
     const form = this.el.specs.querySelector<HTMLFormElement>("form");
     if (form) form.addEventListener("submit", (e) => { e.preventDefault(); this.root.dispatchEvent(new CustomEvent("signup", { detail: form })); });
   }
-
-  private async toBuild() {
-    const from = this.step;
-    const url = await this.still();
-    const img = this.el.stillimg as HTMLImageElement;
-    img.src = url;
-    await img.decode().catch(() => {});
-    this.fillSpecs();
-    const lp = this.el.lightp;
-    const slide = this.vw * (this.tab ? 0.16 : 0.3);
-    const { still, specs, sum } = this.el;
-    specs.style.opacity = "0";
-    sum.style.opacity = "0";
-    void tween(0.6, (t) => { sum.style.opacity = String(t); sum.style.translate = `0 ${12 * (1 - t)}px`; }, { delay: 0.55, ease: ease.outCubic });
-    void tween(0.6, (t) => this.setBar(3, t, from), { delay: 0.05, ease: ease.outCubic });
-    void tween(1.8, (t) => { still.style.translate = `${-slide * (1 - t)}px 0`; }, { ease: ease.outCubic });
-    void tween(0.6, (t) => { specs.style.opacity = String(t); }, { delay: 0.5 });
-    await tween(1.4, (t) => { lp.style.clipPath = `inset(0 0 0 ${100 * (1 - t)}%)`; }, { ease: ease.wipe });
-    lp.style.clipPath = "inset(0 0 0 0)";
-    await wait(0.3);
-    this.step = 3;
-  }
-
-  private async fromBuild(to: number) {
-    const lp = this.el.lightp;
-    this.setStepState(to);
-    this.step = 3;
-    const slide = this.vw * (this.tab ? 0.16 : 0.3);
-    const moving = [this.el.stagewrap, this.el.ticker, this.el.elbow, this.el.veil, this.el.inside, this.el.incopy, this.el.hero];
-    void tween(0.6, (t) => this.setBar(to, t, 3), { delay: 0.05, ease: ease.outCubic });
-    void tween(1.8, (t) => { moving.forEach((m) => (m.style.translate = `${slide * (1 - t)}px 0`)); }, { ease: ease.outCubic });
-    await tween(1.4, (t) => { lp.style.clipPath = `inset(0 ${100 * t}% 0 0)`; }, { ease: ease.wipe });
-    lp.style.clipPath = "inset(0 0 0 100%)";
-    this.step = to;
-    if (to === 1) { this.spinFrom = this.stage.spin; this.zoomAt = performance.now(); }
-  }
 }
+
+export { wait };
