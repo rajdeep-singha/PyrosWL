@@ -19,7 +19,6 @@ export interface KneeOption {
   part: string;
   id: string;
   brand: string;
-  glb: string;
   stock: boolean;       // the part ANYmal B ships with
   chosen: boolean;      // pyros's pick: the lightest part that holds
   mass: number;         // the whole robot's, with this knee
@@ -29,15 +28,12 @@ export interface KneeOption {
   joints: JointLoad[];
 }
 
-export interface Box { glb: string; center: number[]; half: number[] }
-
 export type JointInfo = Record<string, { type: string; child: string; axis: number[]; lower: number; upper: number }>;
 
 export interface Robot {
   id: string;
   payload: number;
   mass: number;
-  payloadBox: Box;
   jointInfo: JointInfo;
   kneeAlts: KneeOption[];
 }
@@ -46,9 +42,6 @@ export interface Fleet {
   robot: string;
   maker: string;
   holdMargin: number;
-  pose: Record<string, number>;
-  dims: Record<string, number>;
-  focus: string;        // the leg the camera goes to
   trot: number;         // m/s
   robots: Robot[];
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import "@/configurator/configurator.css";
 import { Director, type Shot } from "@/configurator/director";
 import { loadRobots } from "@/configurator/data";
+import type { Shots } from "@/configurator/director";
 import { Mark } from "@/components/layout/Mark";
 import { release } from "@/release";
 import { detectOS } from "@/lib/os";
@@ -58,9 +59,9 @@ export function Configurator() {
     let dead = false;
     const os = detectOS();
     const primary = os === "windows" ? release.windows[0] : release.linux[0];
-    void loadRobots().then((data) => {
+    void Promise.all([loadRobots(), fetch("/robot/shots.json").then((r) => r.json() as Promise<Shots>)]).then(([data, meta]) => {
       if (dead || !ref.current) return;
-      d = new Director(ref.current, data, SHOTS, { live: release.live, primary: { label: primary.label, file: primary.file } });
+      d = new Director(ref.current, data, meta, SHOTS, { live: release.live, primary: { label: primary.label, file: primary.file } });
       void d.start();
     });
     const root = ref.current!;
@@ -88,8 +89,14 @@ export function Configurator() {
     <div className="cfg" ref={ref}>
       {/* the stage stays put; the sections scroll over it */}
       <div className="fixed" aria-hidden="true">
-        <div className="layer back" data-el="back"><canvas data-el="snap" /></div>
-        <div className="layer front" data-el="front"><canvas data-el="gl" /></div>
+        <div className="plate" data-el="plate">
+          <img className="ph" data-el="heroBack" alt="" style={{ visibility: "hidden" }} />
+          <img className="ph" data-el="heroFront" alt="" />
+        </div>
+        <div className="closeplate" data-el="closeplate">
+          <img className="ph" data-el="kneeImg" alt="" />
+        </div>
+        <div className="disc" data-el="disc"><img data-el="discImg" alt="" /></div>
         <div className="dip" data-el="dip" />
         <div className="veil" data-el="veil" />
         <div className="inside" data-el="inside">
@@ -103,10 +110,13 @@ export function Configurator() {
           <div className="shade" />
         </div>
       </div>
+      <div className="cursor" data-el="cursor" aria-hidden="true"><Arrow /></div>
       <Header />
+      <button className="nextbtn" data-el="next"><span data-el="nextlabel">Next: the knee</span> <Arrow /></button>
 
       <section className="s1" data-el="s1" aria-label="ANYmal B, and what it carries">
         <div className="hero" data-el="hero">
+          <span className="label">ANYmal B · checked by pyros</span>
           <h1>Physical AI needs<br />physical engineering.</h1>
           <p>
             pyros is an IDE for building robots. It sizes every motor against real parts, draws the CAD, writes the
@@ -117,10 +127,9 @@ export function Configurator() {
             <a className="textlink" href="/docs">Read the docs</a>
           </div>
         </div>
-        <div className="carry" data-el="carry">
+        <div className="tickwrap" data-el="tickwrap">
           <span className="label">What it carries</span>
-          <div className="loads" data-el="carryrows" />
-          <p className="hint">ANYmal B, from ANYbotics&apos; open model. Load its back and pyros checks every joint in MuJoCo.</p>
+          <div className="ticker" data-el="ticker" />
         </div>
         <div className="scrollcue" data-el="cue"><span className="label">Scroll</span><i /></div>
       </section>
@@ -129,7 +138,7 @@ export function Configurator() {
         <div className="pin">
           <div className="knee" data-el="knee">
             <span className="label">The knee</span>
-            <h2>Choose its actuator</h2>
+            <h2>Choose its drive</h2>
             <p>The knee works hardest. pyros stands the robot in MuJoCo with the load on its back, measures the knee, and checks each part against its maker&apos;s rating.</p>
             <div className="opts" data-el="opts" />
           </div>
@@ -142,22 +151,24 @@ export function Configurator() {
             <span className="label">Inside pyros</span>
             <h2 data-el="inhead">{SHOTS[0].head}</h2>
             <p data-el="intext">{SHOTS[0].text}</p>
-            <div className="dashes" data-el="dashes">{SHOTS.map((s, i) => <i key={s.img} className={i === 0 ? "on" : ""} />)}</div>
-            <div className="feats" data-el="feats">
-              {SHOTS.map((s, i) => (
-                <button className={`feat${i === 0 ? " on" : ""}`} key={s.img} data-i={i}><span className="num">{String(i + 1).padStart(2, "0")}</span>{s.title}</button>
-              ))}
-            </div>
+          </div>
+          <div className="feats" data-el="feats">
+            {SHOTS.map((s, i) => (
+              <button className={`feat${i === 0 ? " on" : ""}`} key={s.img} data-i={i}>
+                <span className="num">{String(i + 1).padStart(2, "0")}</span><span className="ft">{s.title}</span><i />
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
       <section className="s4" data-el="s4" aria-label="Your robot">
         <div className="build">
-          <div className="left">
+          <div className="top">
             <div className="sum" data-el="sum" />
-            <div className="still"><img data-el="stillimg" alt="ANYmal B as you configured it" /></div>
+            <div className="finish"><img data-el="finimg" alt="ANYmal B as you configured it" /></div>
           </div>
+          <div className="cards" data-el="cards" />
           <div className="specs" data-el="specs" />
         </div>
       </section>
