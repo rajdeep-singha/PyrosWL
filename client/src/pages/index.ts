@@ -1,2 +1,2 @@
-export { Configurator } from "./Configurator";
+export { Home } from "./Home";
 export { DocsPage } from "./DocsPage";
