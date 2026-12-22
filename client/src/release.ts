@@ -27,8 +27,8 @@ export const release = {
   linux: [
     build("Ubuntu / Debian, x64", "Ubuntu 22.04 and newer", "linux-x64", ".deb", 252),
     build("Ubuntu / Debian, arm64", "Jetson, Raspberry Pi and other arm64 machines", "linux-arm64", ".deb", 226),
-    build("Any Linux, x64", "Runs from any folder", "linux-x64", ".tar.gz", 330),
-    build("Any Linux, arm64", "Runs from any folder", "linux-arm64", ".tar.gz", 316),
+    build("Other Linux, x64", "Runs from any folder. On Ubuntu, use the .deb", "linux-x64", ".tar.gz", 330),
+    build("Other Linux, arm64", "Runs from any folder. On Ubuntu, use the .deb", "linux-arm64", ".tar.gz", 316),
   ],
 };
 
