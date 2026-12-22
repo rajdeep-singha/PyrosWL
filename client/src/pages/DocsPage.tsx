@@ -139,9 +139,7 @@ export function DocsPage() {
               ]}
             />
             <Callout>
-              Status: Beta — API stable, used in production by early teams. Report
-              issues at{" "}
-              <A href="https://github.com/RudranshG07/pyros">github.com/RudranshG07/pyros</A>.
+              Status: Beta — API stable, used in production by early teams.
             </Callout>
           </DocsSection>
 
@@ -268,11 +266,7 @@ export function DocsPage() {
               code={`pyros doctor --install-plan\npyros report --json -o pyros-report.json`}
             />
             <P>
-              Then file at{" "}
-              <A href="https://github.com/RudranshG07/pyros/issues">
-                github.com/RudranshG07/pyros/issues
-              </A>{" "}
-              with the report attached.
+              Send that file along when you report a problem.
             </P>
           </DocsSection>
         </main>
@@ -380,19 +374,6 @@ function Code({ children }: { children: ReactNode }) {
     >
       {children}
     </code>
-  );
-}
-
-function A({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      style={{ color: theme.colors.accent, textDecoration: "none" }}
-    >
-      {children}
-    </a>
   );
 }
 

@@ -1,14 +1,1 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Placeholder Pyros cube mark — replace with the official logo file.
-       Two interlocking isometric cubes with cyan / teal / indigo facets. -->
-  <g stroke="#EDEDED" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-    <!-- top cube -->
-    <path d="M14 22 L24 16 L34 22 L24 28 Z" fill="#4A7C9B"/>
-    <path d="M14 22 L24 28 L24 40 L14 34 Z" fill="#0A0A0C"/>
-    <path d="M34 22 L24 28 L24 40 L34 34 Z" fill="#6B6B9E"/>
-    <!-- bottom cube -->
-    <path d="M30 30 L40 24 L50 30 L40 36 Z" fill="#5BC2E7"/>
-    <path d="M30 30 L40 36 L40 48 L30 42 Z" fill="#0A0A0C"/>
-    <path d="M50 30 L40 36 L40 48 L50 42 Z" fill="#4A7C9B"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><!-- pyros --><rect width="64" height="64" rx="14.1" fill="#E9EDF2"/><path fill="#7DD3FC" d="M14.57,18.80 L26.20,18.80 L32.02,12.98 L20.38,12.98 Z M49.43,45.20 L37.80,45.20 L31.98,51.02 L43.62,51.02 Z"/><path fill="#A5B4FC" d="M35.06,21.28 L35.06,13.60 L34.14,13.60 L28.94,18.80 Z M28.94,42.72 L28.94,50.40 L29.86,50.40 L35.06,45.20 Z"/><path fill="#090B0D" fill-rule="evenodd" d="M11.83,18.80 L11.83,35.76 L26.20,41.60 L26.20,53.76 L43.62,53.76 L52.17,45.20 L52.17,28.24 L37.80,22.40 L37.80,10.24 L20.38,10.24 Z M31.98,51.02 L37.80,45.20 L49.43,45.20 L43.62,51.02 Z M49.43,42.47 L37.80,42.47 L37.80,30.52 L49.43,30.52 Z M29.55,33.07 L28.94,32.46 L28.94,21.53 L44.31,27.78 L34.85,27.78 Z M34.14,13.60 L35.06,13.60 L35.06,21.28 L28.94,18.80 Z M19.69,36.22 L29.15,36.22 L34.45,30.93 L35.06,31.54 L35.06,42.47 Z M28.94,42.72 L35.06,45.20 L29.86,50.40 L28.94,50.40 Z M26.20,18.80 L14.57,18.80 L20.38,12.98 L32.02,12.98 Z M26.20,21.53 L26.20,33.48 L14.57,33.48 L14.57,21.53 Z"/></svg>
