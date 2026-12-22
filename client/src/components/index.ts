@@ -1,6 +1,2 @@
-// Barrel: re-exports every component grouped by folder.
 export * from "./layout";
 export * from "./docs";
-
-// Theme tokens + global styles live under src/styles.
-export { theme, globalStyles } from "@/styles/theme";

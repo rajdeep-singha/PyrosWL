@@ -1,23 +1,22 @@
 import type { ReactNode } from "react";
-import { theme } from "@/styles/theme";
-import { InstallCommand, CodeBlock } from "@/components";
+import { Header, Footer, CodeBlock } from "@/components";
 
 /**
- * Docs page (/docs) — sidebar nav + content.
- * Content is sourced from the pyros README and docs/getting-started.md.
- * The sidebar is generated from `SECTIONS`, so add/rename a section in one
- * place and both the nav and content stay in sync.
+ * Docs (/docs): the app first, then the command-line tools it's built on (from the pyros README and
+ * docs/getting-started.md). The side list is generated from SECTIONS, so a section's id and title live in one place.
  */
-const SECTIONS = [
-  { id: "overview", title: "Overview" },
-  { id: "installation", title: "Installation" },
-  { id: "quickstart", title: "Quickstart" },
-  { id: "tools", title: "Engineering tools" },
-  { id: "editors", title: "Use from your editor" },
-  { id: "ci", title: "Continuous integration" },
-  { id: "cli", title: "CLI reference" },
-  { id: "troubleshooting", title: "Troubleshooting" },
-];
+const SECTIONS = {
+  app: "The app",
+  files: "Your own robot",
+  models: "Choosing an AI",
+  installation: "Command line",
+  quickstart: "Quickstart",
+  tools: "Engineering tools",
+  editors: "In your editor",
+  ci: "In CI",
+  cli: "Commands",
+  troubleshooting: "Troubleshooting",
+};
 
 // The deterministic engineering tools (README). Each cites a textbook.
 const TOOLS = [
@@ -35,365 +34,125 @@ const TOOLS = [
   { name: "explain_concept", cite: "33 cited topics", desc: "Curated textbook lookup — TL;DR, math, key insight, pitfalls and citation — across SE(3), FK/IK, control, planning, estimation, SLAM and more." },
 ];
 
+function Section({ id, children }: { id: keyof typeof SECTIONS; children: ReactNode }) {
+  return <section id={id}><h2>{SECTIONS[id]}</h2>{children}</section>;
+}
+
 export function DocsPage() {
   return (
-    <div
-      style={{
-        maxWidth: 1200,
-        margin: "0 auto",
-        padding: "clamp(96px, 12vw, 128px) clamp(16px, 4vw, 40px) 96px",
-      }}
-    >
-      <div className="docs-grid">
-        {/* Sidebar */}
-        <aside className="docs-sidebar">
-          <div
-            style={{
-              fontFamily: theme.fonts.mono,
-              fontSize: 11,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: theme.colors.textMuted,
-              marginBottom: 16,
-            }}
-          >
-            Documentation
-          </div>
-          <nav style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            {SECTIONS.map((s) => (
-              <a
-                key={s.id}
-                href={`#${s.id}`}
-                style={{
-                  color: theme.colors.textSecondary,
-                  textDecoration: "none",
-                  fontSize: 14,
-                  padding: "6px 10px",
-                  borderRadius: 6,
-                  borderLeft: `2px solid ${theme.colors.border}`,
-                  transition: "color 0.15s, border-color 0.15s",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.color = theme.colors.accent;
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = theme.colors.borderAccent;
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.color = theme.colors.textSecondary;
-                  (e.currentTarget as HTMLElement).style.borderLeftColor = theme.colors.border;
-                }}
-              >
-                {s.title}
-              </a>
-            ))}
-          </nav>
+    <>
+      <Header here="docs" />
+      <div className="wrap docs">
+        <aside>
+          <nav aria-label="Docs">{Object.entries(SECTIONS).map(([id, title]) => <a key={id} href={`#${id}`}>{title}</a>)}</nav>
         </aside>
-
-        {/* Content */}
-        <main style={{ minWidth: 0 }}>
-          <h1
-            style={{
-              fontSize: "clamp(32px, 5vw, 48px)",
-              fontWeight: 600,
-              letterSpacing: "-0.03em",
-              color: theme.colors.textPrimary,
-              marginBottom: 12,
-            }}
-          >
-            Pyros Documentation
-          </h1>
-          <p
-            style={{
-              fontSize: 18,
-              color: theme.colors.textSecondary,
-              lineHeight: 1.6,
-              fontWeight: 300,
-              marginBottom: 56,
-              maxWidth: 680,
-            }}
-          >
-            Pyros is a local, ROS-native co-pilot for robotics engineers — it
-            sizes the motor, picks the controller with gain numbers, solves the
-            kinematics, generates valid ros2_control and budgets the battery,
-            citing a textbook for every answer.
+        <main>
+          <h1>Docs</h1>
+          <p>
+            pyros comes in two forms: an app for building robots, and the command-line tools underneath it. Both run on your
+            own machine and use the same engine, so they give the same numbers.
           </p>
 
-          <DocsSection id="overview" title="Overview">
-            <P>
-              Pyros does the engineering a generic LLM can't fake. It's a deep,
-              growing set of <strong>deterministic engineering tools</strong> that
-              an agent orchestrates — not a chat wrapper. The numbers come from
-              real computation over a real parts catalog, so they're reproducible
-              and you can check the source.
-            </P>
-            <P>
-              It's pure Python: <Code>pip install</Code> and go. Everything runs
-              locally with <strong>no account, no sign-up and no API key</strong>.
-              A <Code>pyros login</Code> exists if you want a session, but nothing
-              requires one.
-            </P>
-            <Bullets
-              items={[
-                "Deterministic, cited robotics math — kinematics, dynamics, motor sizing, control and planning.",
-                "Works on the file on disk, the bag on disk, the build output and the running system — a toolchain, not a chat wrapper.",
-                "Local + MCP-native: plugs into your terminal, VS Code and agents like Claude Code, Cursor and Windsurf.",
-              ]}
-            />
-            <Callout>
-              Status: Beta — API stable.
-            </Callout>
-          </DocsSection>
+          <Section id="app">
+            <p><a className="link" href="/download">Download the app</a> for Windows or Linux, then try it on the sample robot:</p>
+            <ol className="steps">
+              <li>On the home screen, choose <strong>Open the sample robot</strong>. pyros copies a six-joint arm into <code>pyros-samples</code> in your home folder.</li>
+              <li>Look at <strong>Torque Budget</strong>, below the 3D view. The elbow's bar is red: it needs 121% of what its motor can give.</li>
+              <li>Click the elbow's row. The <strong>Inspector</strong> on the right shows the numbers, and the actuators that fit.</li>
+              <li>Press <strong>use</strong> on one. pyros writes the new rating into the file, and the elbow turns green at 64%.</li>
+              <li>Press <strong>Sim</strong> at the top and choose MuJoCo to run the arm in the 3D view.</li>
+            </ol>
+            <p>
+              Torques are only as good as the load you state. Click the payload at the bottom left to set what the arm carries
+              and how fast it moves it.
+            </p>
+          </Section>
 
-          <DocsSection id="installation" title="Installation">
-            <P>Pyros is pure Python and runs on macOS, Linux and Windows.</P>
-            <div style={{ margin: "20px 0", maxWidth: 560 }}>
-              <InstallCommand />
-            </div>
-            <P>
-              The <Code>pip</Code> install is the simplest path. The bootstrap
-              scripts (macOS/Linux and Windows) do an isolated install — they
-              pip-install the same wheel into their own venv under{" "}
-              <Code>~/.pyros</Code> and put a <Code>pyros</Code> launcher on your
-              PATH, without touching your global Python. No Node, no npm.
-            </P>
-            <P>Verify the install:</P>
-            <CodeBlock lang="bash" code={`pyros --version\npyros status`} />
-          </DocsSection>
+          <Section id="files">
+            <p>
+              Open the folder your robot is in. pyros reads URDF and xacro, draws the robot beside the code, and checks it as
+              you type. When you save, it recalculates every joint.
+            </p>
+            <p>
+              A joint is judged against the <code>effort</code> in its <code>&lt;limit&gt;</code>, so put the real motor's
+              rating there. A joint with no rating can't be checked, and pyros says so.
+            </p>
+          </Section>
 
-          <DocsSection id="quickstart" title="Quickstart">
-            <P>The 60-second tour runs every tool against a bundled 3-link arm:</P>
-            <CodeBlock lang="bash" code={`pyros robotics-demo`} />
-            <P>
-              It writes cited artifacts to <Code>./pyros-demo-output/</Code> —
-              open <Code>showcase.md</Code> first; it's the index that links to
-              the kinematics, motor-sizing plots, controller ranking, planner
-              scorecard and a ready-to-splice ros2_control bundle.
-            </P>
-            <P>Run it against your own robot, or talk to the agent:</P>
-            <CodeBlock
-              lang="bash"
-              code={`# Run the full report on your URDF\npyros robotics-demo --urdf path/to/my_robot.urdf --out my-report\n\n# Design a robot from a spec — writes a dynamics-ready URDF\npyros design-arm --dof 6 --payload 5 --reach 0.8\n\n# Or load a real robot with real CAD meshes and engineer it\npyros load-robot panda          # also: ur5e, ur10e\npyros load-robot panda --sim    # open it in the MuJoCo 3D viewer\n\n# Just talk to it\npyros\n> design the actuation for a 6-DOF arm that lifts 2 kg`}
-            />
-          </DocsSection>
+          <Section id="models">
+            <p>
+              The Agent panel uses the AI you already have: Claude Code or Codex with your subscription, an OpenRouter, Gemini
+              or Groq key, any OpenAI-compatible address, or a model on your own machine with Ollama. Pick it at the bottom of
+              the panel. Everything else in pyros works without one.
+            </p>
+          </Section>
 
-          <DocsSection id="tools" title="Engineering tools">
-            <P>
-              Deterministic tools that out-reason any LLM-only assistant on the
-              math a robotics engineer actually does. Every recommendation cites a
-              textbook, and all are exposed via the CLI (hyphens) and MCP
-              (underscores) over the same engine.
-            </P>
-            <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 8 }}>
-              {TOOLS.map((t) => (
-                <Tool key={t.name} name={t.name} cite={t.cite} desc={t.desc} />
-              ))}
-            </div>
-            <P style={{ marginTop: 20 }}>Call them individually, for example:</P>
-            <CodeBlock
-              lang="bash"
-              code={`pyros compute-kinematics path/to/my_robot.urdf\npyros size-actuator --peak 4 --rms 1 --speed-rpm 60\npyros select-controller --task trajectory_tracking --plant-dof 6 \\\n    --model-available full --actuator-type torque\npyros select-planner --dof 7 --time-budget-ms 500 \\\n    --optimality-required asymptotic_optimal --narrow-passages\npyros generate-bom --urdf my_robot.urdf\npyros explain-concept "impedance control"`}
-            />
-          </DocsSection>
+          <Section id="installation">
+            <p>The command-line tools are a Python package for macOS, Linux and Windows. They need no account and no API key.</p>
+            <CodeBlock code={`pip install "pyros-robotics[all]"`} />
+            <p>
+              To keep it apart from your own Python, use the install script instead. It sets up <code>~/.pyros</code> and
+              puts <code>pyros</code> on your PATH. On macOS or Linux:
+            </p>
+            <CodeBlock code="curl -fsSL https://www.getpyros.com/install.sh | bash" />
+            <p>On Windows, in PowerShell:</p>
+            <CodeBlock code="irm https://www.getpyros.com/install.ps1 | iex" />
+            <p>Check that it worked:</p>
+            <CodeBlock code={`pyros --version\npyros status`} />
+          </Section>
 
-          <DocsSection id="editors" title="Use from your editor">
-            <P>
-              Pyros ships an MCP server, so the engineering brain is available
-              inside the agent you already use — Claude Desktop, Cursor, Windsurf
-              and Claude Code. No sign-in needed.
-            </P>
-            <P>Add it to your client's MCP config:</P>
-            <CodeBlock
-              lang="json"
-              code={`{\n  "mcpServers": {\n    "pyros": { "command": "pyros-mcp" }\n  }\n}`}
-            />
-            <P>Or, for Claude Code:</P>
-            <CodeBlock lang="bash" code={`claude mcp add pyros "$(which pyros-mcp)"`} />
-            <P>
-              Then ask the agent, e.g. <em>"Size the actuators for the arm in
-              ~/work/robot_ws and pick a controller."</em> It calls the
-              catalog-grounded, cited tools instead of guessing.
-            </P>
-            <P>
-              Want the numbers next to the file instead of in a chat?{" "}
-              <Code>pyros-lsp</Code> puts torque diagnostics directly on your URDF
-              in VS Code, Cursor and Neovim.
-            </P>
-          </DocsSection>
+          <Section id="quickstart">
+            <p>This runs every tool on a small three-link arm:</p>
+            <CodeBlock code={`pyros robotics-demo`} />
+            <p>The results go to <code>./pyros-demo-output/</code>. Open <code>showcase.md</code> first; it links to the rest.</p>
+            <p>Then run it on your own robot, or ask the agent:</p>
+            <CodeBlock code={`# Run the full report on your URDF\npyros robotics-demo --urdf path/to/my_robot.urdf --out my-report\n\n# Design a robot from a spec — writes a dynamics-ready URDF\npyros design-arm --dof 6 --payload 5 --reach 0.8\n\n# Or load a real robot with real CAD meshes and engineer it\npyros load-robot panda          # also: ur5e, ur10e\npyros load-robot panda --sim    # open it in the MuJoCo 3D viewer\n\n# Just talk to it\npyros\n> design the actuation for a 6-DOF arm that lifts 2 kg`} />
+          </Section>
 
-          <DocsSection id="ci" title="Continuous integration">
-            <P>
-              Drop Pyros into CI to validate every URDF on every PR, comment the
-              verdict and upload reports as artifacts. Exit codes propagate, so
-              failing checks block the merge.
-            </P>
-            <CodeBlock
-              lang="yaml"
-              code={`name: pyros-ci\non: [pull_request]\njobs:\n  pyros:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: "3.12" }\n      - run: pip install pyros-robotics\n      - run: pyros ci --json --skip-build > pyros-ci.json`}
-            />
-            <P>
-              Exit codes for <Code>validate-urdf</Code> and <Code>ci</Code>:{" "}
-              <Code>0</Code> clean, <Code>1</Code> warnings, <Code>2</Code> errors.
-              Both emit JSON with <Code>--json</Code>.
-            </P>
-          </DocsSection>
+          <Section id="tools">
+            <p>Each tool calculates its answer and cites its source. You can call them from the command line, or from an AI agent over MCP.</p>
+            <dl>
+              {TOOLS.map((t) => <div key={t.name}><dt>{t.name}<span>{t.cite}</span></dt><dd>{t.desc}</dd></div>)}
+            </dl>
+            <p>For example:</p>
+            <CodeBlock code={`pyros compute-kinematics path/to/my_robot.urdf\npyros size-actuator --peak 4 --rms 1 --speed-rpm 60\npyros select-controller --task trajectory_tracking --plant-dof 6 \\\n    --model-available full --actuator-type torque\npyros select-planner --dof 7 --time-budget-ms 500 \\\n    --optimality-required asymptotic_optimal --narrow-passages\npyros generate-bom --urdf my_robot.urdf\npyros explain-concept "impedance control"`} />
+          </Section>
 
-          <DocsSection id="cli" title="CLI reference">
-            <P>Common commands — no LLM required:</P>
-            <CodeBlock
-              lang="bash"
-              code={`# Repair a CAD-exported URDF (zero inertias, bad mesh paths, joint limits)\npyros fix-urdf robot.urdf --package my_robot_description\n\n# Deep-validate a URDF (kinematic, dynamic, geometry, control checks)\npyros validate-urdf robot.urdf\npyros validate-urdf robot.urdf --json\n\n# Run all health checks against a workspace\npyros ci -w ./my_robot_ws\n\n# Launch the MuJoCo viewer offline (no auth, no LLM, no network)\npyros sim-offline -w ./my_robot_ws\n\n# Forensics on running / past systems\npyros doctor                 # environment health\npyros analyze-bag run.mcap   # rosbag2 summary\npyros diagnose-qos           # DDS/QoS mismatch checks\npyros build-explain          # colcon errors → plain English`}
-            />
-            <P>
-              Cross-platform setup uses profiles (<Code>core</Code>,{" "}
-              <Code>mujoco</Code>, <Code>ros2</Code>, <Code>gazebo</Code>,{" "}
-              <Code>full</Code>). ROS 2 and Gazebo remain native-stack
-              dependencies; the container path is the recommended fallback on
-              macOS/Windows:
-            </P>
-            <CodeBlock
-              lang="bash"
-              code={`pyros doctor --install-plan --profile full\npyros bootstrap --profile mujoco\npyros sim -w ./my_robot_ws --container`}
-            />
-          </DocsSection>
+          <Section id="editors">
+            <p>pyros has an MCP server, so Claude Desktop, Claude Code, Cursor and Windsurf can use its tools. Add it to their MCP settings:</p>
+            <CodeBlock code={`{\n  "mcpServers": {\n    "pyros": { "command": "pyros-mcp" }\n  }\n}`} />
+            <p>Or, for Claude Code:</p>
+            <CodeBlock code={`claude mcp add pyros "$(which pyros-mcp)"`} />
+            <p>
+              Then ask, for example, "Size the actuators for the arm in ~/work/robot_ws and pick a controller."
+              For torque warnings on the URDF itself in VS Code, Cursor or Neovim, use <code>pyros-lsp</code>.
+            </p>
+          </Section>
 
-          <DocsSection id="troubleshooting" title="Troubleshooting">
-            <P>
-              Check environment health, then capture a portable report when filing
-              an issue so OS, Python, ROS, MuJoCo, Gazebo, Docker and preflight
-              results are all in one file:
-            </P>
-            <CodeBlock
-              lang="bash"
-              code={`pyros doctor --install-plan\npyros report --json -o pyros-report.json`}
-            />
-            <P>
-              Send that file along when you report a problem.
-            </P>
-          </DocsSection>
+          <Section id="ci">
+            <p>This checks every URDF on every pull request, and blocks the merge if one fails:</p>
+            <CodeBlock code={`name: pyros-ci\non: [pull_request]\njobs:\n  pyros:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: "3.12" }\n      - run: pip install pyros-robotics\n      - run: pyros ci --json --skip-build > pyros-ci.json`} />
+            <p>
+              <code>validate-urdf</code> and <code>ci</code> exit with <code>0</code> when clean, <code>1</code> for warnings
+              and <code>2</code> for errors. Both print JSON with <code>--json</code>.
+            </p>
+          </Section>
+
+          <Section id="cli">
+            <p>None of these need an AI model:</p>
+            <CodeBlock code={`# Repair a CAD-exported URDF (zero inertias, bad mesh paths, joint limits)\npyros fix-urdf robot.urdf --package my_robot_description\n\n# Deep-validate a URDF (kinematic, dynamic, geometry, control checks)\npyros validate-urdf robot.urdf\npyros validate-urdf robot.urdf --json\n\n# Run all health checks against a workspace\npyros ci -w ./my_robot_ws\n\n# Launch the MuJoCo viewer offline (no auth, no LLM, no network)\npyros sim-offline -w ./my_robot_ws\n\n# Forensics on running / past systems\npyros doctor                 # environment health\npyros analyze-bag run.mcap   # rosbag2 summary\npyros diagnose-qos           # DDS/QoS mismatch checks\npyros build-explain          # colcon errors → plain English`} />
+            <p>ROS 2 and Gazebo are installed separately. On macOS and Windows, running them in a container is easiest:</p>
+            <CodeBlock code={`pyros doctor --install-plan --profile full\npyros bootstrap --profile mujoco\npyros sim -w ./my_robot_ws --container`} />
+          </Section>
+
+          <Section id="troubleshooting">
+            <p>Check your setup, then save a report with your system, Python, ROS, MuJoCo and Gazebo versions in one file:</p>
+            <CodeBlock code={`pyros doctor --install-plan\npyros report --json -o pyros-report.json`} />
+            <p>Send that file along when you report a problem.</p>
+          </Section>
         </main>
       </div>
-    </div>
-  );
-}
-
-/* ── Content helpers ─────────────────────────────────────────────────────── */
-
-function DocsSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section id={id} style={{ scrollMarginTop: 96, marginBottom: 56 }}>
-      <h2
-        style={{
-          fontSize: "clamp(22px, 3vw, 28px)",
-          fontWeight: 600,
-          letterSpacing: "-0.02em",
-          color: theme.colors.textPrimary,
-          marginBottom: 16,
-          paddingBottom: 10,
-          borderBottom: `1px solid ${theme.colors.border}`,
-        }}
-      >
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-function P({ children, style }: { children: ReactNode; style?: React.CSSProperties }) {
-  return (
-    <p
-      style={{
-        fontSize: 16,
-        color: theme.colors.textSecondary,
-        lineHeight: 1.7,
-        fontWeight: 300,
-        margin: "0 0 14px",
-        ...style,
-      }}
-    >
-      {children}
-    </p>
-  );
-}
-
-function Bullets({ items }: { items: string[] }) {
-  return (
-    <ul style={{ margin: "0 0 14px", paddingLeft: 22 }}>
-      {items.map((it, i) => (
-        <li
-          key={i}
-          style={{
-            fontSize: 16,
-            color: theme.colors.textSecondary,
-            lineHeight: 1.7,
-            fontWeight: 300,
-            marginBottom: 6,
-          }}
-        >
-          {it}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Tool({ name, cite, desc }: { name: string; cite: string; desc: string }) {
-  return (
-    <div style={{ padding: "12px 0", borderBottom: `1px solid ${theme.colors.border}` }}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: 10, marginBottom: 4 }}>
-        <code
-          style={{
-            fontFamily: theme.fonts.mono,
-            fontSize: 14,
-            color: theme.colors.accent,
-            fontWeight: 500,
-          }}
-        >
-          {name}
-        </code>
-        <span style={{ fontSize: 12, color: theme.colors.textMuted, fontStyle: "italic" }}>
-          {cite}
-        </span>
-      </div>
-      <P style={{ margin: 0, fontSize: 15 }}>{desc}</P>
-    </div>
-  );
-}
-
-function Code({ children }: { children: ReactNode }) {
-  return (
-    <code
-      style={{
-        fontFamily: theme.fonts.mono,
-        fontSize: "0.9em",
-        color: theme.colors.accent,
-        background: "rgba(91,194,231,0.08)",
-        border: `1px solid ${theme.colors.border}`,
-        borderRadius: 5,
-        padding: "1px 6px",
-      }}
-    >
-      {children}
-    </code>
-  );
-}
-
-function Callout({ children }: { children: ReactNode }) {
-  return (
-    <div
-      style={{
-        marginTop: 20,
-        padding: "14px 18px",
-        background: theme.colors.bgElev,
-        border: `1px solid ${theme.colors.border}`,
-        borderLeft: `3px solid ${theme.colors.borderAccent}`,
-        borderRadius: 8,
-        fontSize: 15,
-        color: theme.colors.textSecondary,
-        lineHeight: 1.6,
-        fontWeight: 300,
-      }}
-    >
-      {children}
-    </div>
+      <Footer />
+    </>
   );
 }
