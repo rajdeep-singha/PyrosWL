@@ -6,7 +6,7 @@
 // While it's empty the site takes emails instead of showing download buttons.
 // The files are the ones `ide/publish_r2.py` uploads, under the same names.
 
-const base: string = "";
+const base: string = "https://pub-000aee23fdd245238254f74cf16dad3b.r2.dev";
 const version = "2.2.1";
 
 export type Download = { label: string; note: string; name: string; kind: string; mb: number; file: string };
