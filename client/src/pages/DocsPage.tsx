@@ -139,7 +139,7 @@ export function DocsPage() {
               ]}
             />
             <Callout>
-              Status: Beta — API stable, used in production by early teams.
+              Status: Beta — API stable.
             </Callout>
           </DocsSection>
 
