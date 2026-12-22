@@ -6,7 +6,7 @@
 // While it's empty the site takes emails instead of showing download buttons.
 // The files are the ones `ide/publish_r2.py` uploads, under the same names.
 
-const base: string = "";
+const base: string = "https://pub-000aee23fdd245238254f74cf16dad3b.r2.dev";
 const version = "2.2.1";
 
 export type Download = { label: string; note: string; name: string; kind: string; mb: number; file: string };
@@ -27,8 +27,8 @@ export const release = {
   linux: [
     build("Ubuntu / Debian, x64", "Ubuntu 22.04 and newer", "linux-x64", ".deb", 252),
     build("Ubuntu / Debian, arm64", "Jetson, Raspberry Pi and other arm64 machines", "linux-arm64", ".deb", 226),
-    build("Any Linux, x64", "Runs from any folder", "linux-x64", ".tar.gz", 330),
-    build("Any Linux, arm64", "Runs from any folder", "linux-arm64", ".tar.gz", 316),
+    build("Other Linux, x64", "Runs from any folder. On Ubuntu, use the .deb", "linux-x64", ".tar.gz", 330),
+    build("Other Linux, arm64", "Runs from any folder. On Ubuntu, use the .deb", "linux-arm64", ".tar.gz", 316),
   ],
 };
 

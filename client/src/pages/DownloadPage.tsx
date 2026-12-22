@@ -67,6 +67,8 @@ export function DownloadPage() {
                 <h2>On Ubuntu</h2>
                 <p>Install the .deb from the folder you saved it in:</p>
                 <code>sudo apt install ./{release.linux[0].name}</code>
+                <p>The .tar.gz won't start on Ubuntu 23.10 or newer until you run this in its folder:</p>
+                <code>sudo chown root chrome-sandbox && sudo chmod 4755 chrome-sandbox</code>
               </div>
               <div>
                 <h2>On a Mac</h2>
