@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import "@/home/home.css";
 import { Tour, camFor, camCss, type Focus } from "@/home/tour";
+import { Arrow, Waitlist } from "@/home/parts";
 import { Mark } from "@/components/layout/Mark";
 import { release } from "@/release";
 import { detectOS } from "@/lib/os";
@@ -74,32 +75,13 @@ const MODELS = [
   ["On your machine", "any model Ollama runs"],
 ];
 
-const Arrow = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 12h16M14 6l6 6-6 6" />
-  </svg>
-);
-
-const goAccess = () => document.getElementById("access")?.scrollIntoView({ behavior: "smooth" });
+// Until the downloads are up, the buttons lead to the email form on this page.
+const getIt = release.live ? "/download" : "#access";
+const getItLabel = release.live ? "Download" : "Get early access";
 
 function Access() {
-  const [msg, setMsg] = useState("");
   const os = detectOS();
-  const primary = os === "windows" ? release.windows[0] : release.linux[0];
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const input = e.currentTarget.querySelector("input")!;
-    setMsg("Sending…");
-    try {
-      const { supabase } = await import("@/lib/supabase");
-      const { error } = await supabase.from("waitlist").insert([{ email: input.value }]);
-      if (error && error.code !== "23505") throw error;
-      setMsg(error ? "You're already on the list." : "Thanks. We'll email you when your download is ready.");
-      input.value = "";
-    } catch {
-      setMsg("That didn't go through. Try again in a moment.");
-    }
-  };
+  const primary = os === "windows" ? release.windows[0] : os === "linux" ? release.linux[0] : undefined;
   return (
     <section className="access" id="access" aria-labelledby="access-h">
       <div className="wrapx">
@@ -107,19 +89,10 @@ function Access() {
         <h2 id="access-h">Build the next one in pyros.</h2>
         {release.live ? (
           <div className="row">
-            <a className="pill" href={primary.file}>Download for {primary.label} <Arrow /></a>
-            <a className="textlink" href="/docs">Other downloads and the docs</a>
+            {primary && <a className="pill" href={primary.file}>Download for {primary.label} <Arrow /></a>}
+            <a className="textlink" href="/download">All downloads</a>
           </div>
-        ) : (
-          <>
-            <p>We're letting people in a few at a time. Leave your email and we'll send you the download.</p>
-            <form onSubmit={submit}>
-              <input type="email" required placeholder="you@company.com" aria-label="Email" />
-              <button className="pill" type="submit">Get early access <Arrow /></button>
-            </form>
-            <p className="msg" role="status">{msg}</p>
-          </>
-        )}
+        ) : <Waitlist />}
       </div>
     </section>
   );
@@ -146,7 +119,7 @@ export function Home() {
           <a href="#models">Models</a>
           <a href="/docs">Docs</a>
         </nav>
-        <button className="pill" onClick={goAccess}>{release.live ? "Download" : "Get early access"} <Arrow /></button>
+        <a className="pill" href={getIt}>{getItLabel} <Arrow /></a>
       </header>
 
       <section className="hhero" aria-labelledby="hero-h">
@@ -158,7 +131,7 @@ export function Home() {
             in simulation. Bring Claude, Codex or any model: it reasons, pyros does the physics.
           </p>
           <div className="row">
-            <button className="pill" onClick={goAccess}>{release.live ? "Download" : "Get early access"} <Arrow /></button>
+            <a className="pill" href={getIt}>{getItLabel} <Arrow /></a>
             <a className="textlink" href="#tour">See it work</a>
           </div>
         </div>
@@ -267,7 +240,7 @@ export function Home() {
       <footer className="ft">
         <div className="wrapx">
           <span className="brand"><Mark size={18} /> pyros</span>
-          <nav aria-label="Footer"><a href="/docs">Docs</a><a href="#tour">How it works</a><a href="#access">Early access</a></nav>
+          <nav aria-label="Footer"><a href="/docs">Docs</a><a href="#tour">How it works</a><a href="/download">Download</a></nav>
           <span className="dim">© {new Date().getFullYear()} pyros</span>
         </div>
       </footer>

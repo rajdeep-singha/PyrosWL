@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { Navbar, Footer, theme, globalStyles } from "@/components";
-import { Home, DocsPage } from "@/pages";
+import { Home, DocsPage, DownloadPage } from "@/pages";
 
 function Docs() {
   return (
@@ -25,6 +25,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/docs" element={<Docs />} />
+        <Route path="/download" element={<DownloadPage />} />
         <Route path="*" element={<Home />} />
       </Routes>
       <Analytics />

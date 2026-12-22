@@ -12,7 +12,7 @@ export function Navbar() {
         <nav className="links" aria-label="Main">
           <a href="/#tour" className="hide-sm">How it works</a>
           <Link to="/docs">Docs</Link>
-          <a href="/" className="btn primary">
+          <a href="/download" className="btn primary">
             {release.live ? "Download" : "Get early access"}
           </a>
         </nav>

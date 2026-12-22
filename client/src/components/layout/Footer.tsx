@@ -10,7 +10,7 @@ export function Footer() {
         </span>
         <span>Where robots get built.</span>
         <nav aria-label="Footer">
-          <a href="/">Configure an arm</a>
+          <a href="/download">Download</a>
           <Link to="/docs">Docs</Link>
         </nav>
       </div>

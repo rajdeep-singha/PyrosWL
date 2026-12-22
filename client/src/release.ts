@@ -1,25 +1,35 @@
-// The one place to edit when a release goes out.
+// The one place to edit when a release goes out. The home page, /download and
+// /latest.json (which installed copies of pyros read once a day to offer an
+// update; written by vite.config.ts) all come from here.
 //
-// While `live` is false the site shows the platforms and an email form
-// ("send me the download") instead of download buttons. Flip it to true once
-// the files below answer, and the download buttons appear everywhere.
-//
-// `includedModel` lists pyros's own hosted model among the models. Turn it on
-// once the gateway answers, as the IDE itself does.
+// `base` is the download bucket's public address, with no slash at the end.
+// While it's empty the site takes emails instead of showing download buttons.
+// The files are the ones `ide/publish_r2.py` uploads, under the same names.
 
-const base = "https://downloads.getpyros.com"; // the R2 bucket's public URL
+const base: string = "";
+const version = "2.2.1";
+
+export type Download = { label: string; note: string; name: string; kind: string; mb: number; file: string };
+
+const build = (label: string, note: string, platform: string, kind: string, mb: number): Download => {
+  const name = `pyros-${version}-${platform}${kind}`;
+  return { label, note, name, kind, mb, file: `${base}/v${version}/${name}` };
+};
 
 export const release = {
-  version: "2.2.0",
-  live: false,
-  includedModel: false,
-  linux: [
-    { label: "Ubuntu / Debian · x64", file: `${base}/2.2.0/pyros-2.2.0-linux-x64.deb`, kind: ".deb" },
-    { label: "Ubuntu / Debian · arm64", file: `${base}/2.2.0/pyros-2.2.0-linux-arm64.deb`, kind: ".deb" },
-    { label: "Any Linux · x64", file: `${base}/2.2.0/pyros-2.2.0-linux-x64.tar.gz`, kind: ".tar.gz" },
-    { label: "Any Linux · arm64", file: `${base}/2.2.0/pyros-2.2.0-linux-arm64.tar.gz`, kind: ".tar.gz" },
-  ],
+  version,
+  live: base !== "",
+  sums: `${base}/v${version}/SHA256SUMS`,
   windows: [
-    { label: "Windows 10 / 11 · x64", file: `${base}/2.2.0/pyros-2.2.0-windows-x64.zip`, kind: ".zip" },
+    build("Windows 10 / 11", "Installer, no administrator rights needed", "win32-x64", ".exe", 227),
+    build("Windows 10 / 11", "Runs from any folder", "win32-x64", ".zip", 343),
+  ],
+  linux: [
+    build("Ubuntu / Debian, x64", "Ubuntu 22.04 and newer", "linux-x64", ".deb", 252),
+    build("Ubuntu / Debian, arm64", "Jetson, Raspberry Pi and other arm64 machines", "linux-arm64", ".deb", 226),
+    build("Any Linux, x64", "Runs from any folder", "linux-x64", ".tar.gz", 330),
+    build("Any Linux, arm64", "Runs from any folder", "linux-arm64", ".tar.gz", 316),
   ],
 };
+
+export const updateFeed = { version, url: "https://www.getpyros.com/download" };
