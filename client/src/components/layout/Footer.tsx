@@ -4,7 +4,7 @@ export function Footer() {
   return (
     <footer className="foot">
       <div className="wrap">
-        <a className="brand" href="/"><Mark light /> pyros</a>
+        <a className="brand" href="/"><Mark /> pyros</a>
         <span>© {new Date().getFullYear()} pyros</span>
         <nav aria-label="Footer">
           <a href="/docs">Docs</a>

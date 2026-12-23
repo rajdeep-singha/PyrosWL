@@ -14,3 +14,7 @@ export const ARM: Joint[] = [
   { name: "wrist_2_joint", say: "wrist 2", rated: 43, need: [2.46, 5.37, 8.29, 11.21, 14.15, 17.08, 20.02, 22.96, 25.89, 28.83, 31.77, 34.7, 37.64, 40.57, 43.51, 46.45], fit: { part: "Harmonic Drive SHA25A-101-SG", rated: 81 } },
   { name: "wrist_3_joint", say: "wrist 3", rated: 21, need: [0, 0.39, 0.78, 1.18, 1.57, 1.96, 2.35, 2.74, 3.14, 3.53, 3.92, 4.31, 4.7, 5.1, 5.49, 5.88] },
 ];
+
+/** Share of its motor's rating a joint uses at a payload, as the app shows it. */
+export const pct = (j: Joint, kg: number) => Math.round((j.need[kg] / j.rated) * 100);
+export const stateOf = (p: number) => (p > 100 ? "over" : p >= 85 ? "near" : "ok");
