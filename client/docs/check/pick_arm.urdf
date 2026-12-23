@@ -1,0 +1,128 @@
+<?xml version="1.0"?>
+<!-- pyros sample: a 6-joint pick-and-place arm. One joint is under-rated on purpose;
+     put the cursor on "elbow" and see what the Inspector says. -->
+<robot name="pick_arm">
+  <material name="pyros_shell"><color rgba="0.80 0.82 0.84 1.0"/></material>
+  <material name="pyros_graphite"><color rgba="0.30 0.32 0.35 1.0"/></material>
+  <material name="pyros_ring"><color rgba="0.85 0.71 0.54 1.0"/></material>
+  <material name="pyros_base"><color rgba="0.24 0.26 0.28 1.0"/></material>
+  <link name="base_link">
+    <inertial><origin xyz="0.00000 0.00000 0.05000"/><mass value="0.3936"/>
+      <inertia ixx="0.000991" iyy="0.000991" izz="0.001326" ixy="0.000000" ixz="0.000000" iyz="0.000000"/></inertial>
+    <visual><origin xyz="0 0 0.0100" rpy="0 0 0"/><geometry><cylinder radius="0.1560" length="0.0200"/></geometry><material name="pyros_base"/></visual>
+    <visual><origin xyz="0 0 0.0300" rpy="0 0 0"/><geometry><cylinder radius="0.0870" length="0.0600"/></geometry><material name="pyros_graphite"/></visual>
+    <visual><origin xyz="0 0 0.0750" rpy="0 0 0"/><geometry><cylinder radius="0.0660" length="0.0500"/></geometry><material name="pyros_shell"/></visual>
+    <visual><origin xyz="0 0 0.0970" rpy="0 0 0"/><geometry><cylinder radius="0.0684" length="0.0120"/></geometry><material name="pyros_ring"/></visual>
+    <collision><origin xyz="0 0 0.0100" rpy="0 0 0"/><geometry><cylinder radius="0.1560" length="0.0200"/></geometry></collision>
+    <collision><origin xyz="0 0 0.05" rpy="0 0 0"/><geometry><cylinder radius="0.0600" length="0.1000"/></geometry></collision>
+  </link>
+  <link name="shoulder">
+    <inertial><origin xyz="0.00000 0.00000 0.00487"/><mass value="2.8199"/>
+      <inertia ixx="0.001075" iyy="0.001075" izz="0.000452" ixy="0.000000" ixz="0.000000" iyz="0.000000"/></inertial>
+    <visual><origin xyz="0 0 0.0000" rpy="0 0 0"/><geometry><mesh filename="meshes/housing_62.stl"/></geometry><material name="pyros_graphite"/></visual>
+    <visual><origin xyz="0 0 0.0080" rpy="0 0 0"/><geometry><mesh filename="meshes/wrist_shoulder.stl"/></geometry><material name="pyros_shell"/></visual>
+    <collision><origin xyz="0 0 0.05" rpy="0 0 0"/><geometry><cylinder radius="0.0425" length="0.1000"/></geometry></collision>
+  </link>
+  <link name="upper_arm">
+    <inertial><origin xyz="0.01032 0.00000 0.00000"/><mass value="3.7169"/>
+      <inertia ixx="0.000755" iyy="0.004255" izz="0.004255" ixy="0.000000" ixz="0.000000" iyz="0.000000"/></inertial>
+    <visual><origin xyz="0.0000 0 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.0616" length="0.1233"/></geometry><material name="pyros_graphite"/></visual>
+    <visual><origin xyz="0.0000 0 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.0653" length="0.0370"/></geometry><material name="pyros_ring"/></visual>
+    <visual><origin xyz="0.0568 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0400" length="0.0869"/></geometry><material name="pyros_shell"/></visual>
+    <visual><origin xyz="0.1270 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0340" length="0.0702"/></geometry><material name="pyros_shell"/></visual>
+    <visual><origin xyz="0.1646 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0374" length="0.0050"/></geometry><material name="pyros_graphite"/></visual>
+    <collision><origin xyz="0.08354178071373144 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0425" length="0.1671"/></geometry></collision>
+  </link>
+  <link name="forearm">
+    <inertial><origin xyz="0.01151 0.00000 0.00000"/><mass value="2.3932"/>
+      <inertia ixx="0.000418" iyy="0.002724" izz="0.002724" ixy="0.000000" ixz="0.000000" iyz="0.000000"/></inertial>
+    <visual><origin xyz="0.0000 0 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.0524" length="0.1048"/></geometry><material name="pyros_graphite"/></visual>
+    <visual><origin xyz="0.0000 0 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.0555" length="0.0314"/></geometry><material name="pyros_ring"/></visual>
+    <visual><origin xyz="0.0524 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0340" length="0.0802"/></geometry><material name="pyros_shell"/></visual>
+    <visual><origin xyz="0.1172 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0289" length="0.0648"/></geometry><material name="pyros_shell"/></visual>
+    <visual><origin xyz="0.1519 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0318" length="0.0046"/></geometry><material name="pyros_graphite"/></visual>
+    <collision><origin xyz="0.07711548988959824 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0361" length="0.1542"/></geometry></collision>
+  </link>
+  <link name="wrist_1_link">
+    <inertial><origin xyz="0.00000 0.00000 0.00236"/><mass value="1.2155"/>
+      <inertia ixx="0.000135" iyy="0.000135" izz="0.000053" ixy="0.000000" ixz="0.000000" iyz="0.000000"/></inertial>
+    <visual><origin xyz="0 0 0.0000" rpy="1.5708 0 0"/><geometry><mesh filename="meshes/housing_37.stl"/></geometry><material name="pyros_graphite"/></visual>
+    <visual><origin xyz="0 0 0.0048" rpy="0 0 0"/><geometry><mesh filename="meshes/wrist_wrist_1.stl"/></geometry><material name="pyros_shell"/></visual>
+    <collision><origin xyz="0 0 0.03" rpy="0 0 0"/><geometry><cylinder radius="0.0255" length="0.0600"/></geometry></collision>
+  </link>
+  <link name="wrist_2_link">
+    <inertial><origin xyz="0.00000 0.00000 0.00284"/><mass value="1.0119"/>
+      <inertia ixx="0.000133" iyy="0.000133" izz="0.000053" ixy="0.000000" ixz="0.000000" iyz="0.000000"/></inertial>
+    <visual><origin xyz="0 0 0.0000" rpy="0 0 0"/><geometry><mesh filename="meshes/housing_37.stl"/></geometry><material name="pyros_graphite"/></visual>
+    <visual><origin xyz="0 0 0.0048" rpy="0 0 0"/><geometry><mesh filename="meshes/wrist_wrist_2.stl"/></geometry><material name="pyros_shell"/></visual>
+    <collision><origin xyz="0 0 0.03" rpy="0 0 0"/><geometry><cylinder radius="0.0255" length="0.0600"/></geometry></collision>
+  </link>
+  <link name="tool0">
+    <inertial><origin xyz="0.00000 0.00000 0.00406"/><mass value="0.7065"/>
+      <inertia ixx="0.000130" iyy="0.000130" izz="0.000053" ixy="0.000000" ixz="0.000000" iyz="0.000000"/></inertial>
+    <visual><origin xyz="0 0 0.0000" rpy="1.5708 0 0"/><geometry><mesh filename="meshes/housing_37.stl"/></geometry><material name="pyros_graphite"/></visual>
+    <visual><origin xyz="0 0 0.0168" rpy="0 0 0"/><geometry><mesh filename="meshes/wrist_tool0.stl"/></geometry><material name="pyros_shell"/></visual>
+    <visual><origin xyz="0 0 0.0582" rpy="0 0 0"/><geometry><mesh filename="meshes/flange.stl"/></geometry><material name="pyros_graphite"/></visual>
+    <collision><origin xyz="0 0 0.03" rpy="0 0 0"/><geometry><cylinder radius="0.0255" length="0.0600"/></geometry></collision>
+  </link>
+  <link name="gripper_base">
+    <inertial><origin xyz="0.00000 0.00000 0.01530"/><mass value="0.5566"/>
+      <inertia ixx="0.000203" iyy="0.000094" izz="0.000211" ixy="0.000000" ixz="0.000000" iyz="0.000000"/></inertial>
+    <visual><origin xyz="0 0 0.0153" rpy="0 0 0"/><geometry><mesh filename="meshes/gripper_base.stl"/></geometry><material name="pyros_graphite"/></visual>
+    <collision><origin xyz="0 0 0.0153" rpy="0 0 0"/><geometry><box size="0.0332 0.0587 0.0306"/></geometry></collision>
+  </link>
+  <link name="finger_l">
+    <inertial><origin xyz="0.00000 0.00000 0.02040"/><mass value="0.1012"/>
+      <inertia ixx="0.000016" iyy="0.000016" izz="0.000003" ixy="0.000000" ixz="0.000000" iyz="0.000000"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 3.1416 0"/><geometry><mesh filename="meshes/finger.stl"/></geometry><material name="pyros_shell"/></visual>
+    <collision><origin xyz="0 0 0.0204" rpy="0 0 0"/><geometry><box size="0.0140 0.0140 0.0408"/></geometry></collision>
+  </link>
+  <link name="finger_r">
+    <inertial><origin xyz="0.00000 0.00000 0.02040"/><mass value="0.1012"/>
+      <inertia ixx="0.000016" iyy="0.000016" izz="0.000003" ixy="0.000000" ixz="0.000000" iyz="0.000000"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="3.1416 0 0"/><geometry><mesh filename="meshes/finger.stl"/></geometry><material name="pyros_shell"/></visual>
+    <collision><origin xyz="0 0 0.0204" rpy="0 0 0"/><geometry><box size="0.0140 0.0140 0.0408"/></geometry></collision>
+  </link>
+  <joint name="shoulder_pan" type="revolute">
+    <parent link="base_link"/><child link="shoulder"/>
+    <origin xyz="0.0000 0.0000 0.1000" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="5" velocity="3.14"/>
+  </joint>
+  <joint name="shoulder_lift" type="revolute">
+    <parent link="shoulder"/><child link="upper_arm"/>
+    <origin xyz="0.0000 0.0000 0.1000" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-2.35" upper="2.35" effort="35" velocity="3.14"/>
+  </joint>
+  <joint name="elbow" type="revolute">
+    <parent link="upper_arm"/><child link="forearm"/>
+    <origin xyz="0.1671 0.0000 0.0000" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-2.7" upper="2.7" effort="8" velocity="3.14"/>
+  </joint>
+  <joint name="wrist_1" type="revolute">
+    <parent link="forearm"/><child link="wrist_1_link"/>
+    <origin xyz="0.1542 0.0000 0.0000" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-3.1416" upper="3.1416" effort="7" velocity="3.14"/>
+  </joint>
+  <joint name="wrist_2" type="revolute">
+    <parent link="wrist_1_link"/><child link="wrist_2_link"/>
+    <origin xyz="0.0000 0.0000 0.0600" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="3" velocity="3.14"/>
+  </joint>
+  <joint name="wrist_3" type="revolute">
+    <parent link="wrist_2_link"/><child link="tool0"/>
+    <origin xyz="0.0000 0.0000 0.0600" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-3.1416" upper="3.1416" effort="3" velocity="3.14"/>
+  </joint>
+  <joint name="tool0_to_gripper" type="fixed">
+    <parent link="tool0"/><child link="gripper_base"/>
+    <origin xyz="0.0000 0.0000 0.0600" rpy="0 0 0"/><axis xyz="0 0 1"/>
+  </joint>
+  <joint name="gripper_finger_l" type="fixed">
+    <parent link="gripper_base"/><child link="finger_l"/>
+    <origin xyz="0.0000 0.0210 0.0306" rpy="0 0 0"/><axis xyz="0 0 1"/>
+  </joint>
+  <joint name="gripper_finger_r" type="fixed">
+    <parent link="gripper_base"/><child link="finger_r"/>
+    <origin xyz="0.0000 -0.0210 0.0306" rpy="0 0 0"/><axis xyz="0 0 1"/>
+  </joint>
+</robot>

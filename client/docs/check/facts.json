@@ -1,0 +1,289 @@
+{
+ "version": "2.3.0",
+ "set": {
+  "payload": 0.0,
+  "accel": 2.0,
+  "margin": 1.4,
+  "near": 85.0,
+  "oversized": 25.0,
+  "samples": 400
+ },
+ "const": {
+  "g": 9.81,
+  "damping": 0.05,
+  "offset_x": 0.04,
+  "offset_z": 0.12,
+  "ik_damping": 0.05,
+  "ik_step": 0.2,
+  "ik_tol_mm": 0.1,
+  "ik_iters": 300,
+  "ws_samples": 1200,
+  "stall": 0.8,
+  "lead_mm": 5.0,
+  "screw": 0.9,
+  "sf": 2.0,
+  "deflect": 200,
+  "diversity": 0.55,
+  "reserve": 20.0,
+  "rho": 1.225,
+  "fom": 0.62,
+  "esc": 0.82,
+  "crr": 0.015,
+  "drive_eff": 0.9,
+  "density": 900.0,
+  "mass_lo": 0.3,
+  "mass_hi": 3.0,
+  "cert_accel": 6.0,
+  "cert_margin": 1.4
+ },
+ "materials": {
+  "aluminum": {
+   "E": 68.9,
+   "yield": 276.0
+  },
+  "steel": {
+   "E": 200.0,
+   "yield": 250.0
+  },
+  "carbon-fiber": {
+   "E": 70.0,
+   "yield": 570.0
+  },
+  "titanium": {
+   "E": 114.0,
+   "yield": 880.0
+  },
+  "abs": {
+   "E": 2.3,
+   "yield": 40.0
+  }
+ },
+ "arm": {
+  "shoulder_pan": {
+   "rated": 5.0,
+   "holding": 1.01308e-15,
+   "moving": 3.47611,
+   "used": 69.5221,
+   "held": 2.02616e-14,
+   "suggested": 4.86655,
+   "verdict": "ok"
+  },
+  "shoulder_lift": {
+   "rated": 35.0,
+   "holding": 18.0086,
+   "moving": 20.5202,
+   "used": 58.6292,
+   "held": 51.4532,
+   "suggested": 28.7283,
+   "verdict": "ok"
+  },
+  "elbow": {
+   "rated": 8.0,
+   "holding": 8.32721,
+   "moving": 9.69637,
+   "used": 121.205,
+   "held": 104.09,
+   "suggested": 13.5749,
+   "verdict": "over"
+  },
+  "wrist_1": {
+   "rated": 7.0,
+   "holding": 2.8051,
+   "moving": 3.2674,
+   "used": 46.6771,
+   "held": 40.0729,
+   "suggested": 4.57436,
+   "verdict": "ok"
+  },
+  "wrist_2": {
+   "rated": 3.0,
+   "holding": 0.541486,
+   "moving": 0.660273,
+   "used": 22.0091,
+   "held": 18.0495,
+   "suggested": 0.924382,
+   "verdict": "oversized"
+  },
+  "wrist_3": {
+   "rated": 3.0,
+   "holding": 0.548989,
+   "moving": 0.66151,
+   "used": 22.0503,
+   "held": 18.2996,
+   "suggested": 0.926114,
+   "verdict": "oversized"
+  }
+ },
+ "arm2": {
+  "shoulder_pan": {
+   "rated": 5.0,
+   "holding": 4.21885e-15,
+   "moving": 4.25266,
+   "used": 85.0531,
+   "held": 8.43769e-14,
+   "suggested": 5.95372,
+   "verdict": "near"
+  },
+  "shoulder_lift": {
+   "rated": 35.0,
+   "holding": 28.1705,
+   "moving": 32.6938,
+   "used": 93.411,
+   "held": 80.4871,
+   "suggested": 45.7714,
+   "verdict": "near"
+  },
+  "elbow": {
+   "rated": 8.0,
+   "holding": 15.565,
+   "moving": 18.0708,
+   "used": 225.886,
+   "held": 194.563,
+   "suggested": 25.2992,
+   "verdict": "over"
+  },
+  "wrist_1": {
+   "rated": 7.0,
+   "holding": 7.393,
+   "moving": 8.6348,
+   "used": 123.354,
+   "held": 105.614,
+   "suggested": 12.0887,
+   "verdict": "over"
+  },
+  "wrist_2": {
+   "rated": 3.0,
+   "holding": 2.79108,
+   "moving": 3.31786,
+   "used": 110.595,
+   "held": 93.0361,
+   "suggested": 4.645,
+   "verdict": "moving-over"
+  },
+  "wrist_3": {
+   "rated": 3.0,
+   "holding": 2.83603,
+   "moving": 3.3635,
+   "used": 112.117,
+   "held": 94.5344,
+   "suggested": 4.7089,
+   "verdict": "moving-over"
+  }
+ },
+ "finer": {
+  "low": 0.599457,
+  "high": 3.05751,
+  "pan": 13.2793
+ },
+ "elbow": {
+  "gravity": 8.30226,
+  "inertia": 1.39411,
+  "total": 9.69637,
+  "below": 14.1204,
+  "above": 16.4421
+ },
+ "part": {
+  "label": "MyActuator RMD-X8 Pro V2 (1:9)",
+  "peak": 25.0,
+  "continuous": 13.0,
+  "mass": 0.71,
+  "source": "https://www.robotshop.com/products/myactuator-myactuator-rmd-x8-pro-v2-bldc-can-bus-reduction-ratio-19-w-new-driver-mc-x-300o",
+  "need_peak": 13.5749,
+  "need_continuous": 10.409,
+  "moving": 38.7855,
+  "holding": 64.0554
+ },
+ "kin": {
+  "w": 0.00421583,
+  "kappa": 28.069,
+  "reach": 0.691699,
+  "horizontal": 0.512114,
+  "ik_iters": 5,
+  "ik_mm": 0.0159332,
+  "ik_ok": true
+ },
+ "mass": {
+  "m22": 0.502355
+ },
+ "size": {
+  "passing": 119,
+  "tried": 235,
+  "motor": "T-Motor U8 II (170Kv, large drone BLDC)",
+  "box": "planetary",
+  "ratio": 25,
+  "eta": 0.9,
+  "stall": 4.2,
+  "cont": 0.85,
+  "noload": 4080,
+  "kt": 0.0561,
+  "volts": 24,
+  "mass": 0.24,
+  "tp": 0.222222,
+  "tr": 0.0888889,
+  "rpm": 750.0,
+  "peak": 93.3862,
+  "thermal": 89.5425,
+  "speed": 81.6176,
+  "amps": 3.96118,
+  "vterm": 5.67592,
+  "resistance": 0.320571
+ },
+ "count": {
+  "actuators": 22,
+  "motors": 19,
+  "boxes": 3
+ },
+ "boxes": {
+  "planetary": {
+   "eta": 0.9,
+   "backlash": 30,
+   "ratios": "4, 10, 25, 50, 100, 200, 500"
+  },
+  "harmonic": {
+   "eta": 0.8,
+   "backlash": 1,
+   "ratios": "30, 50, 80, 100, 120, 160"
+  },
+  "cycloid": {
+   "eta": 0.85,
+   "backlash": 3,
+   "ratios": "11, 25, 35, 55, 99"
+  }
+ },
+ "beam": {
+  "I": 8.70096,
+  "mm": 0.213513,
+  "ratio": 1873.42,
+  "mpa": 6.89579,
+  "sf": 40.0244
+ },
+ "quad": {
+  "thrust": 3.4335,
+  "watts": 162.556,
+  "minutes": 25.5069,
+  "area": 0.180956
+ },
+ "cart": {
+  "force": 60.0476,
+  "torque": 2.50198,
+  "omega": 20.0,
+  "watts": 50.0397
+ },
+ "pid": {
+  "kp": 78.0,
+  "kd": 15.9
+ },
+ "duty": {
+  "T": 1.7,
+  "peak": 16.2301,
+  "rms": 15.3439
+ },
+ "sim": {
+  "ms": 2.0,
+  "hz": 500.0,
+  "kp": 160.0,
+  "kv": 16.0,
+  "force": 8.0,
+  "armature": 0.016
+ }
+}
