@@ -14,12 +14,14 @@ const nameRobot = (el: HTMLElement, i: number) => { el.querySelector(".name")!.t
 const CODE = { wide: [1600, 1000], tall: [900, 1204] } as { wide: [number, number]; tall: [number, number] };
 const VIEW = { wide: [1600, 1000], tall: [900, 857] } as { wide: [number, number]; tall: [number, number] };
 
-const WORKS_WITH = [
-  ["AI", "Claude Code, Codex, Gemini, Groq, OpenRouter, Ollama"],
-  ["Robot files", "URDF, xacro"],
-  ["Simulation", "MuJoCo, Gazebo"],
-  ["Real robots", "ROS 2"],
-  ["Your computer", "Windows, Ubuntu"],
+/** What pyros speaks: the layer, the standards, and what it does with them. */
+const STACK = [
+  ["Robot description", "URDF, xacro", "Macros, includes and arguments are expanded before analysis, and each finding maps back to the source line that produced it."],
+  ["Middleware", "ROS 2", "An rclpy bridge on your own installation reads /joint_states, /tf and /rosout, and echoes or plots any other topic on request."],
+  ["Control and planning", "ros2_control, MoveIt\u00a02, Nav2", "Controller files, joint limits and launch files are checked against the robot they drive. Nav2 parameters are generated per platform."],
+  ["Physics", "MuJoCo, Gazebo Harmonic", "MuJoCo is bundled and integrates implicitly at 500 Hz. Gazebo runs the same robot through ros_gz."],
+  ["Agents", "Claude Code, Codex, Gemini, Ollama", "Or any OpenAI-compatible endpoint. The solvers are exposed as tools over the Model Context Protocol."],
+  ["Platforms", "Windows, Ubuntu", "Windows 10 and 11 on x64. Ubuntu 22.04 and newer on x64 and arm64."],
 ];
 
 /** A section of words that's worth stopping at too. */
@@ -35,7 +37,7 @@ export function Home() {
 
         <section className="say wrap after-film" ref={words}>
           <h2>The same robot, open in pyros.</h2>
-          <p>pyros reads the robot's own file, draws it, and works out the load on every joint. Orange can't hold it. Amber is close.</p>
+          <p>pyros parses the URDF, builds the kinematic tree and solves the Newton–Euler equations for the worst-case torque at every joint. Orange exceeds its actuator's rating. Amber is within 15% of it.</p>
         </section>
 
         <section className="ways" aria-label="Three ways to build a robot">
@@ -44,14 +46,14 @@ export function Home() {
               <h2 className="giant">Write it.</h2>
               <Scrub name="type" frames={68} screens={1.5} from={-0.25} to={1.35} window={CODE} />
             </div>
-            <p className="under wrap">That was a suction cup, typed onto the arm. Every change shows up on the robot and is checked as you go.</p>
+            <p className="under wrap">That was a suction cup, typed onto the arm as one link and one joint. The kinematic tree is parsed again on every keystroke, and joint torques are solved again on every save.</p>
           </article>
           <article>
             <div className="stage">
               <h2 className="giant">Describe it.</h2>
               <Clip name="ask" label="The AI finds two weak motors, replaces them in the file and checks the robot again" />
             </div>
-            <p className="under wrap">Say what you need in plain words. The AI changes the file, and pyros does the maths. Use Claude, ChatGPT, Gemini, or a model on your own computer.
+            <p className="under wrap">State the requirement. The agent edits the URDF, and a deterministic rigid-body solver, not the language model, produces every number. Run it on Claude, GPT, Gemini or a local model.
               <small>A real run that took 64 seconds, sped up.</small></p>
           </article>
           <article>
@@ -61,7 +63,7 @@ export function Home() {
                 <span className="name" aria-hidden="true" />
               </Scrub>
             </div>
-            <p className="under wrap">Open the folder your robot is in: a dog, an arm, a hand, a drone. If it has a URDF or xacro file, it opens, whoever made it.</p>
+            <p className="under wrap">Open the workspace your robot lives in: quadruped, manipulator, hand or multirotor. pyros expands its xacro, resolves its package:// meshes and solves each kinematic chain from root to tip.</p>
           </article>
         </section>
 
@@ -73,10 +75,10 @@ export function Home() {
           </Scrub>
           <div className="split inside">
             <div className="wrap">
-              <Clip name="inside" label="In the app, the humanoid's parts move apart and it turns around" />
+              <Clip name="inside" label="In the IDE, the humanoid's links move apart and it turns around" />
               <div className="text">
                 <h2>No screwdriver.</h2>
-                <p>Press Explode and the parts move away from each other. Look through the covers, or cut the robot down the middle.</p>
+                <p>Explode separates the links along the kinematic tree. X-ray shows the drivetrain behind the covers, and a section plane cuts the assembly on any axis.</p>
               </div>
             </div>
           </div>
@@ -90,11 +92,11 @@ export function Home() {
           </Scrub>
           <div className="show">
             <div className="say wrap">
-              <h2>Press Sim and find out.</h2>
-              <p>The shoulder motors hit their limit and the case comes down. You see it before you've bought a single part.</p>
+              <h2>Then let physics decide.</h2>
+              <p>MuJoCo integrates the full rigid-body dynamics with every actuator held to its rated effort. The shoulders saturate and the case comes down, before you've bought a single part.</p>
             </div>
             <Clip name="sim" label="In the simulation the humanoid's arms give way under a 35 kg case" />
-            <p className="fine-print wrap">Physics by MuJoCo, inside the app. The falling case above was worked out with it too.</p>
+            <p className="fine-print wrap">Simulated with MuJoCo, inside the IDE. The falling case above was computed with it too.</p>
           </div>
         </section>
 
@@ -102,8 +104,8 @@ export function Home() {
           <div className="wrap">
             <div className="text">
               <h2>Then pick a motor that holds.</h2>
-              <p>pyros lists real motors by maker and part number, and how much each one has to spare. Choose one, and the joint is checked again.</p>
-              <small>A UR5e model holding 11 kg, more than it's built for.</small>
+              <p>The Inspector sizes production actuators against the joint's peak and continuous torque, each traced to its datasheet. Choose one: pyros writes its rating into the URDF and solves the joint again.</p>
+              <small>A UR5e model holding 11 kg. Its rated payload is 5 kg.</small>
             </div>
             <Clip name="fix" label="Two motors are swapped and the arm goes from orange to fine" />
           </div>
@@ -112,17 +114,18 @@ export function Home() {
         <section className="show">
           <div className="say wrap">
             <h2>Then watch the real one move.</h2>
-            <p>Connect to a robot that runs ROS 2. The picture follows it, and you can plot any number it sends.</p>
+            <p>pyros joins the ROS 2 graph and mirrors the hardware from /joint_states and /tf. Plot any numeric field of any topic, and see where the machine disagrees with its URDF.</p>
           </div>
-          <Clip name="live" label="The app follows a waving humanoid and plots three of its joints" />
+          <Clip name="live" label="The IDE mirrors a waving humanoid and plots three of its joints" />
           <p className="fine-print wrap">Filmed with a ROS 2 test program sending the joint positions, not a physical Apollo.</p>
         </section>
 
         <section className="with wrap" aria-labelledby="with-h" ref={words}>
-          <h2 id="with-h">Works with what you use.</h2>
+          <h2 id="with-h">Native to the robotics stack.</h2>
           <dl>
-            {WORKS_WITH.map(([what, names]) => <div key={what}><dt>{what}</dt><dd>{names}</dd></div>)}
+            {STACK.map(([layer, names, how]) => <div key={layer}><dt>{layer}</dt><dd>{names}</dd><dd className="how">{how}</dd></div>)}
           </dl>
+          <a className="link" href="/docs/dynamics">Read the mathematics</a>
         </section>
 
         <section className="end" id="get" aria-labelledby="get-h">
@@ -131,7 +134,7 @@ export function Home() {
             <div className="line high" data-beat="0.35 0.8 9 10">
               <h2 id="get-h">Build it your own&nbsp;way.</h2>
               <div className="row">
-                <p>pyros is free, for Windows 10 and 11 and Ubuntu 22.04 or newer.</p>
+                <p>The pyros IDE is free, for Windows 10 and 11 and Ubuntu 22.04 or newer.</p>
                 <Get />
               </div>
             </div>

@@ -9,10 +9,10 @@ const FRAMES = 90;
 const T0 = 0.12, T1 = 1.75, END = 2.25, REST = 2;
 
 /**
- * The app's window, the 3D view inside it, and where the film's frame lies so that its robot covers the app's robot exactly, all in the
- * window's own points. The app was photographed with its camera where the film's camera stands.
+ * The IDE's window, the 3D view inside it, and where the film's frame lies so that its robot covers the IDE's robot exactly, all in the
+ * window's own points. The IDE was photographed with its camera where the film's camera stands.
  */
-const APP = {
+const IDE = {
   w: { w: 1440, h: 900, view: { x: 300, y: 67, w: 840, h: 504 }, film: { x: 320.5, y: 50, w: 840 }, tall: 1200 / 1920 },
   t: { w: 620, h: 900, view: { x: 0, y: 67, w: 620, h: 811 }, film: { x: 20.5, y: -96, w: 620 }, tall: 1800 / 900 },
 };
@@ -24,14 +24,14 @@ function reach(s: number) {
   return s < rest + out + hold ? ramp(s, rest, rest + out) : 1 - ramp(s, rest + out + hold, rest + out + hold + back);
 }
 
-/** A robot in a room. Scrolling pulls the camera back until the room turns out to be the 3D view of the real app. */
+/** A robot in a room. Scrolling pulls the camera back until the room turns out to be the 3D view of the real IDE. */
 export function Film() {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const el = root.current!;
     const $ = <T extends HTMLElement>(q: string) => el.querySelector<T>(q)!;
-    const canvas = $<HTMLCanvasElement>("canvas"), app = $(".app"), words = $(".open"), shade = $(".shade");
+    const canvas = $<HTMLCanvasElement>("canvas"), ide = $(".ide"), words = $(".open"), shade = $(".shade");
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const reels: Partial<Record<Cut, Reel>> = {};
     const get = (k: Cut) => (reels[k] ??= (() => {
@@ -44,7 +44,7 @@ export function Film() {
 
     const draw = (p: number) => {
       at = p;
-      const k = isTall() ? "t" : "w", reel = get(k), a = APP[k];
+      const k = isTall() ? "t" : "w", reel = get(k), a = IDE[k];
       const vw = canvas.clientWidth, vh = canvas.clientHeight, side = Math.min(48, Math.max(10, vw * 0.026));
       let t = Math.max(0, Math.min(1, (p - T0) / (T1 - T0)));
       if (still) t = t < 0.3 ? 0 : 1; // two stills instead of a moving camera
@@ -57,12 +57,12 @@ export function Film() {
       const mid = { x: a.view.x + a.view.w / 2, y: a.view.y + a.view.h / 2 };
       const cx = a.w / 2 + (mid.x - a.w / 2) * k0, cy = a.h / 2 + (mid.y - a.h / 2) * k0;
       const ox = vw / 2 - cx * s, oy = vh / 2 - cy * s;
-      app.style.width = `${a.w}px`;
-      app.style.height = `${a.h}px`;
-      app.style.transform = `translate(${ox}px, ${oy}px) scale(${s})`;
-      app.style.visibility = t === 0 ? "hidden" : "visible";
+      ide.style.width = `${a.w}px`;
+      ide.style.height = `${a.h}px`;
+      ide.style.transform = `translate(${ox}px, ${oy}px) scale(${s})`;
+      ide.style.visibility = t === 0 ? "hidden" : "visible";
 
-      // the film slides from filling the screen to lying exactly over the app's own drawing, which then takes over
+      // the film slides from filling the screen to lying exactly over the IDE's own drawing, which then takes over
       const full = screenFit(vw, vh, k === "t"), settle = ramp(t, 0, 0.6);
       const ox0 = vw / 2 - mid.x * s0, oy0 = vh / 2 - mid.y * s0;
       const from = { x: (full.x - ox0) / s0, y: (full.y - oy0) / s0, w: full.w / s0 };
@@ -70,7 +70,7 @@ export function Film() {
       const fit: Fit = { x: ox + mix("x") * s, y: oy + mix("y") * s, w: mix("w") * s, h: mix("w") * a.tall * s };
       const view: Fit = { x: ox + a.view.x * s, y: oy + a.view.y * s, w: a.view.w * s, h: a.view.h * s };
 
-      // scrolling finishes the reach, so the arms are always out when the app takes over
+      // scrolling finishes the reach, so the arms are always out when the IDE takes over
       const h = Math.round((u + (1 - u) * ramp(p, 0, T0 + 0.35)) * (FRAMES - 1));
       paint(canvas, reel.at(h), k === "t", t === 0 ? full : fit, t === 0 ? undefined : view, 1 - ramp(t, 0.62, 0.94));
 
@@ -102,14 +102,14 @@ export function Film() {
       <div className="pin">
         <picture>
           <source media="(max-aspect-ratio: 4/5)" srcSet="/app/window-phone.webp" />
-          <img className="app" src="/app/window.webp" alt="The pyros window: the robot's parts on the left, the robot in 3D with its overloaded arms in orange, and the joint's numbers on the right." />
+          <img className="ide" src="/app/window.webp" alt="The pyros window: the robot's parts on the left, the robot in 3D with its overloaded arms in orange, and the joint's numbers on the right." />
         </picture>
         <canvas aria-hidden="true" />
         <div className="shade" />
         <div className="open">
           <h1 id="hero-h"><span>The future is physical&nbsp;AI.</span> <span>We help you build&nbsp;it.</span></h1>
           <div className="row">
-            <p>pyros is a code editor for robots. Write one, describe one or bring your own, and see what holds before you build it.</p>
+            <p>pyros is an IDE for robots. Write one, describe one or bring your own, and every joint is solved against its actuator before you build it.</p>
             <Get />
           </div>
         </div>

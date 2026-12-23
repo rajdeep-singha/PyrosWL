@@ -13,7 +13,7 @@ export function Get() {
         ? <><a className="btn" href={mine.file}>Download for {os === "windows" ? "Windows" : "Ubuntu"} <span className="num">{mine.mb} MB</span></a>
             <a className="link" href="/download">Other downloads</a></>
         : <><a className="btn" href="/download">Download for Windows or Linux</a>
-            {os === "mac" && <span>No Mac app yet.</span>}</>}
+          </>}
     </div>
   );
 }

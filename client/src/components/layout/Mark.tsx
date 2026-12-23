@@ -1,10 +1,19 @@
-// The pyros mark (two cubes), drawn from ide/mark.py, in the colour of the text around it.
+// The pyros mark: two blocks and the joint that holds them. Drawn from ide/mark.py in the pyros repository; change it there.
+const FACES = [
+  ["#F9F2E8", "M1.63,5.47 L6.43,0.67 L14.35,0.67 L9.55,5.47 Z"],
+  ["#80786E", "M9.55,5.47 L14.35,0.67 L14.35,7.40 Z"],
+  ["#DAD0C2", "M1.63,5.47 L9.55,5.47 L9.55,13.39 L1.63,13.39 Z"],
+  ["#FF5A2E", "M9.55,5.47 L22.37,10.61 L13.39,10.61 L10.61,13.39 L9.55,13.39 Z"],
+  ["#655E55", "M22.37,18.53 L17.57,23.33 L9.65,23.33 L14.45,18.53 Z"],
+  ["#A0968A", "M14.45,18.53 L9.65,23.33 L9.65,16.60 Z"],
+  ["#DAD0C2", "M22.37,18.53 L14.45,18.53 L14.45,10.61 L22.37,10.61 Z"],
+  ["#C93C15", "M14.45,18.53 L1.63,13.39 L10.61,13.39 L13.39,10.61 L14.45,10.61 Z"],
+];
+
 export function Mark({ size = 24 }: { size?: number }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 22 22">
-      <path fill="currentColor" opacity={0.5} d="M2.19,4.33 L8.07,4.33 L11.01,1.38 L5.13,1.38 Z M19.81,17.67 L13.93,17.67 L10.99,20.62 L16.87,20.62 Z" />
-      <path fill="currentColor" opacity={0.25} d="M12.55,5.58 L12.55,1.70 L12.08,1.70 L9.46,4.33 Z M9.45,16.42 L9.45,20.30 L9.92,20.30 L12.54,17.67 Z" />
-      <path fill="currentColor" fillRule="evenodd" d="M0.80,4.33 L0.80,12.90 L8.07,15.86 L8.07,22.00 L16.87,22.00 L21.20,17.67 L21.20,9.10 L13.93,6.14 L13.93,0.00 L5.13,0.00 Z M10.99,20.62 L13.93,17.67 L19.81,17.67 L16.87,20.62 Z M19.81,16.29 L13.93,16.29 L13.93,10.25 L19.81,10.25 Z M9.76,11.54 L9.46,11.23 L9.46,5.71 L17.22,8.87 L12.44,8.87 Z M12.08,1.70 L12.55,1.70 L12.55,5.58 L9.46,4.33 Z M4.78,13.13 L9.56,13.13 L12.24,10.46 L12.54,10.77 L12.54,16.29 Z M9.45,16.42 L12.54,17.67 L9.92,20.30 L9.45,20.30 Z M8.07,4.33 L2.19,4.33 L5.13,1.38 L11.01,1.38 Z M8.07,5.71 L8.07,11.75 L2.19,11.75 L2.19,5.71 Z" />
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" strokeWidth="0.05" strokeLinejoin="round">
+      {FACES.map(([ink, d]) => <path key={d} fill={ink} stroke={ink} d={d} />)}
     </svg>
   );
 }
