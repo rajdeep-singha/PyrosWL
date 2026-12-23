@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { scene } from "./glide";
 
 // Every clip is the real app being used, filmed at 2880×1800. Phones get their own cut, close enough to read.
 const CLIPS = {
@@ -28,7 +29,8 @@ export function Clip({ name, label }: { name: keyof typeof CLIPS; label: string 
     }, { threshold: 0.2 });
     load.observe(el);
     play.observe(el);
-    return () => { m.removeEventListener("change", turned); load.disconnect(); play.disconnect(); };
+    const leave = scene(el);
+    return () => { leave?.(); m.removeEventListener("change", turned); load.disconnect(); play.disconnect(); };
   }, [still]);
 
   const file = `/app/${name}${phone ? "-phone" : ""}`;
