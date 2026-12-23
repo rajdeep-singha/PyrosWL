@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { ahead, order } from "./ahead";
 import { scene } from "./glide";
 import { Reel, during, isTall, onScrub, pad, paint, ramp, screenFit } from "./reel";
 
@@ -37,6 +38,7 @@ export function Scrub({ name, frames, screens, from = 0, to = screens, secs = 1.
     const el = root.current!, canvas = el.querySelector("canvas")!;
     const beats = [...el.querySelectorAll<HTMLElement>("[data-beat]")].map((b) => ({ b, at: b.dataset.beat!.split(" ").map(Number) }));
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const url = (k: string) => (n: number) => `/film/${name}-${k}${pad(n, 3)}.webp`;
     let reel: Reel | undefined, cut = "";
 
     const scrub = onScrub(el, (p) => {
@@ -47,7 +49,7 @@ export function Scrub({ name, frames, screens, from = 0, to = screens, secs = 1.
       const i = Math.round(t * (frames - 1));
       if (k !== cut) {
         cut = k;
-        reel = new Reel((n) => `/film/${name}-${k}${pad(n, 3)}.webp`, frames);
+        reel = new Reel(url(k), frames);
         reel.onframe = () => scrub.redraw();
         reel.load([i]);
       }
@@ -73,7 +75,8 @@ export function Scrub({ name, frames, screens, from = 0, to = screens, secs = 1.
       }
     }, { early: true, span: [from, Math.min(to, screens)], secs });
     const leave = scene(el.querySelector(".stop"), scrub);
-    return () => { leave?.(); scrub.stop(); };
+    const forget = ahead(el, () => order(frames).map(url(isTall() ? "t" : "w")));
+    return () => { forget(); leave?.(); scrub.stop(); };
   }, [name, frames, screens, from, to, secs, win, keep, low, clear, onframe]);
 
   return (

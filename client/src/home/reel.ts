@@ -1,5 +1,7 @@
 // The opening film is a stack of still frames drawn to a canvas. Each one is Apptronik's open Apollo
 // model, posed and lit in Blender; its arms turn orange when pyros says they are overloaded. There are two cuts: wide (1920×1200) and tall (900×1800) for phones.
+import { order } from "./ahead";
+
 export const GROUND = "#0a0909";
 export const isTall = () => innerWidth / innerHeight < 0.8;
 
@@ -17,17 +19,15 @@ export class Reel {
   get mostly() { return this.got >= this.n * 0.5; }
   constructor(url: (i: number) => string, n: number) { this.url = url; this.n = n; }
 
-  /** Every 16th frame, then the gaps, so a fast scroll always has something close to show. */
   load(first: number[] = []) {
     if (this.started) return;
     this.started = true;
-    const order = new Set(first);
-    for (let step = 16; step >= 1; step >>= 1) for (let i = 0; i < this.n; i += step) order.add(i);
-    const queue = [...order];
+    const queue = order(this.n, first);
     const next = () => {
       const i = queue.shift();
       if (i === undefined) return;
       const img = new Image();
+      img.fetchPriority = "high"; // these are on the screen, or about to be
       // decoded before it's needed, so drawing it never holds up the scroll
       img.onload = () => { img.decode().catch(() => {}).then(() => { this.ready[i] = true; this.got++; this.onframe(); next(); }); };
       img.onerror = () => { this.got++; next(); };
