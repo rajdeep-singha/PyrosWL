@@ -1,17 +1,14 @@
-import { Link } from "react-router-dom";
 import { Mark } from "./Mark";
 
 export function Footer() {
   return (
     <footer className="foot">
       <div className="wrap">
-        <span className="brand" style={{ fontSize: 15 }}>
-          <Mark size={20} /> pyros
-        </span>
-        <span>Where robots get built.</span>
+        <a className="brand" href="/"><Mark /> pyros</a>
+        <span>© {new Date().getFullYear()} pyros</span>
         <nav aria-label="Footer">
+          <a href="/docs">Docs</a>
           <a href="/download">Download</a>
-          <Link to="/docs">Docs</Link>
         </nav>
       </div>
     </footer>
