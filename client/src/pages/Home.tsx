@@ -1,7 +1,9 @@
+import { useEffect } from "react";
 import { Header, Footer } from "@/components";
 import { Clip } from "@/home/Clip";
 import { Film } from "@/home/Film";
 import { Get } from "@/home/Get";
+import { glide, scene } from "@/home/glide";
 import { Scrub } from "@/home/Scrub";
 
 const ROBOTS = ["Spot", "FR3", "Go2", "UR5e", "Crazyflie 2"];
@@ -20,14 +22,18 @@ const WORKS_WITH = [
   ["Your computer", "Windows, Ubuntu"],
 ];
 
+/** A section of words that's worth stopping at too. */
+const words = (el: HTMLElement | null) => scene(el);
+
 export function Home() {
+  useEffect(glide, []);
   return (
     <div className="home">
       <Header over />
       <main>
         <Film />
 
-        <section className="say wrap after-film">
+        <section className="say wrap after-film" ref={words}>
           <h2>The same robot, open in pyros.</h2>
           <p>pyros reads the robot's own file, draws it, and works out the load on every joint. Orange can't hold it. Amber is close.</p>
         </section>
@@ -51,7 +57,7 @@ export function Home() {
           <article>
             <div className="stage">
               <h2 className="giant">Bring it.</h2>
-              <Scrub name="turn" frames={ROBOTS.length * TURN} screens={2.2} from={-0.2} to={2.15} window={VIEW} onframe={nameRobot}>
+              <Scrub name="turn" secs={2.6} frames={ROBOTS.length * TURN} screens={2.2} from={-0.2} to={2.15} window={VIEW} onframe={nameRobot}>
                 <span className="name" aria-hidden="true" />
               </Scrub>
             </div>
@@ -60,7 +66,7 @@ export function Home() {
         </section>
 
         <section aria-label="Look inside the robot">
-          <Scrub name="apart" frames={68} screens={2.3} from={-0.35} to={2.4} keep={0.4}>
+          <Scrub name="apart" secs={2.4} frames={68} screens={2.3} from={-0.35} to={2.4} keep={0.4}>
             <div className="shade left" />
             <div className="line" data-beat="-0.35 0.05 0.75 1.05"><h2>Take it apart.</h2></div>
             <div className="line" data-beat="1.1 1.4 2.4 2.9"><h2>32 joints. pyros checks every one.</h2></div>
@@ -77,7 +83,7 @@ export function Home() {
         </section>
 
         <section className="sim" aria-label="Simulate the robot">
-          <Scrub name="fall" frames={66} screens={2} from={0.05} to={1.95} keep={0.2} low={0.7}>
+          <Scrub name="fall" secs={2.4} frames={66} screens={2} from={0.05} to={1.95} keep={0.2} low={0.7}>
             <div className="shade top" />
             <div className="line high" data-beat="-0.4 0 0.35 0.65"><h2>35 kg at arm's length.</h2></div>
             <div className="line high" data-beat="1.2 1.5 2.1 2.6"><h2>Better here than on your floor.</h2></div>
@@ -112,7 +118,7 @@ export function Home() {
           <p className="fine-print wrap">Filmed with a ROS 2 test program sending the joint positions, not a physical Apollo.</p>
         </section>
 
-        <section className="with wrap" aria-labelledby="with-h">
+        <section className="with wrap" aria-labelledby="with-h" ref={words}>
           <h2 id="with-h">Works with what you use.</h2>
           <dl>
             {WORKS_WITH.map(([what, names]) => <div key={what}><dt>{what}</dt><dd>{names}</dd></div>)}

@@ -59,6 +59,13 @@ h3 { color: var(--ink); font-size: 20px; line-height: 1.35; font-weight: 500; }
 
 /* the opening: a film that fills the screen, then shrinks into the 3D view of the app's window */
 .film { position: relative; }
+/* Where one push of the page ends. Wheels and trackpads are run by home/glide.ts; on touch screens the browser does the same with these. */
+.stop { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
+@media (hover: none) and (pointer: coarse) {
+  .scenes { scroll-snap-type: y proximity; }
+  .scenes .stop { scroll-snap-align: start; scroll-snap-stop: always; }
+  .scenes .home :is(.clip, .after-film, .with) { scroll-snap-align: center; scroll-snap-stop: always; }
+}
 .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .pin canvas, .pin .shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pin .app { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; border-radius: 10px; will-change: transform; }

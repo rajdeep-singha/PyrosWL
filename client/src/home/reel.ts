@@ -97,28 +97,50 @@ export const ramp = (x: number, a: number, b: number) => { const k = clamp((x - 
 /** 0 → 1 → 0: in between a and b, out between c and d. */
 export const during = (x: number, a: number, b: number, c: number, d: number) => ramp(x, a, b) * (1 - ramp(x, c, d));
 
+type Follow = {
+  /** p goes below 0 while the root is still on its way up the screen, and nothing is drawn while it's far away. */
+  early?: boolean;
+  /** Between these two values of p the picture never runs faster than `secs` for the whole way, however fast the page moves. */
+  span?: [number, number];
+  secs?: number;
+};
+
 /**
  * Calls draw(p) as the page scrolls, where p is how many screens of `root` have gone by. It eases towards the scroll position, so
- * a mouse wheel's steps don't show. With reduced motion it goes straight there. With `early` p is below 0 while the root is still on its
- * way up the screen, and nothing is drawn while it's far away.
+ * a mouse wheel's steps don't show, and it takes its time over a sequence, so a hard flick shows it instead of skipping it. With
+ * reduced motion it goes straight there.
  */
-export function onScrub(root: HTMLElement, draw: (p: number) => void, early = false) {
+export function onScrub(root: HTMLElement, draw: (p: number) => void, { early = false, span: [a, b] = [0, 0], secs = 1.8 }: Follow = {}) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let at = NaN, raf = 0;
+  let at = NaN, raf = 0, before = 0, rate = 1;
   const want = () => {
     const p = -root.getBoundingClientRect().top / innerHeight;
     return early ? Math.max(-3, Math.min(root.offsetHeight / innerHeight + 2, p)) : Math.max(0, p);
   };
-  const tick = () => {
-    const to = want();
-    at = Number.isNaN(at) || still || Math.abs(to - at) < 0.0015 || Math.abs(to - at) > 2.5 ? to : at + (to - at) * 0.16;
+  const tick = (now: number) => {
+    const to = want(), dt = Math.min(now - before, 50) / 1000;
+    before = now;
+    if (Number.isNaN(at) || still || Math.abs(to - at) < 0.0015 || to < a - 1.5 || to > b + 1.5) at = to;
+    else {
+      const next = at + (to - at) * (1 - Math.exp(-dt / 0.08)), most = ((b - a) / secs) * rate * dt;
+      if (at < a) at = Math.min(next, a + 1e-6);
+      else if (at > b) at = Math.max(next, b - 1e-6);
+      else at += Math.max(-most, Math.min(most, next - at));
+    }
+    if (at === to) rate = 1;
     draw(at);
     raf = at === to ? 0 : requestAnimationFrame(tick);
   };
-  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!raf) { before = performance.now() - 16; raf = requestAnimationFrame(tick); } };
   const redraw = () => { at = NaN; wake(); };
   addEventListener("scroll", wake, { passive: true });
   addEventListener("resize", redraw);
   wake();
-  return { redraw: wake, stop: () => { cancelAnimationFrame(raf); removeEventListener("scroll", wake); removeEventListener("resize", redraw); } };
+  return {
+    redraw: wake,
+    /** Still on its way through the sequence. */
+    busy: () => !still && Math.min(want(), b) - at > 0.06,
+    hurry: () => { rate = 2.2; },
+    stop: () => { cancelAnimationFrame(raf); removeEventListener("scroll", wake); removeEventListener("resize", redraw); },
+  };
 }

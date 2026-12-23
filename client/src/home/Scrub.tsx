@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { scene } from "./glide";
 import { Reel, during, isTall, onScrub, pad, paint, ramp, screenFit } from "./reel";
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
   /** Where the sequence starts and ends, in screens. It may start before the picture has arrived at the top. */
   from?: number;
   to?: number;
+  /** The least time the whole sequence takes to play, in seconds. */
+  secs?: number;
   /** Films fill the screen; a window is a picture of the app at its own shape. */
   window?: { wide: [number, number]; tall: [number, number] };
   /** Which side a film gives up first on narrow screens: 0 keeps the left, 1 the right. */
@@ -27,7 +30,7 @@ type Props = {
  * A picture that moves with the scroll, forwards and back, and stays put while it does. Frames load when the section is close and are
  * let go of when it's far away. Children with data-beat="a b c d" (in screens) fade in from a to b and out from c to d.
  */
-export function Scrub({ name, frames, screens, from = 0, to = screens, window: win, keep = 0.12, low, clear, onframe, className = "", children }: Props) {
+export function Scrub({ name, frames, screens, from = 0, to = screens, secs = 1.8, window: win, keep = 0.12, low, clear, onframe, className = "", children }: Props) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,15 +71,17 @@ export function Scrub({ name, frames, screens, from = 0, to = screens, window: w
         b.style.visibility = v < 0.01 ? "hidden" : "visible";
         b.style.transform = still ? "" : `translateY(${(p < (a1 + b0) / 2 ? 1 - ramp(p, a0, a1) : -ramp(p, b0, b1)) * 34}px)`;
       }
-    }, true);
-    return scrub.stop;
-  }, [name, frames, screens, from, to, win, keep, low, clear, onframe]);
+    }, { early: true, span: [from, Math.min(to, screens)], secs });
+    const leave = scene(el.querySelector(".stop"), scrub);
+    return () => { leave?.(); scrub.stop(); };
+  }, [name, frames, screens, from, to, secs, win, keep, low, clear, onframe]);
 
   return (
     <div ref={root} className={`${win ? "hold" : "reel"} ${className}`} style={{ "--screens": screens } as React.CSSProperties}>
       <div className="pin">
         {win ? <div className="frame"><canvas aria-hidden="true" />{children}</div> : <><canvas aria-hidden="true" />{children}</>}
       </div>
+      <i className="stop" style={{ top: `${screens * 100}svh` }} />
     </div>
   );
 }

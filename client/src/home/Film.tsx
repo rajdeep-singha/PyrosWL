@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import { Get } from "./Get";
+import { scene } from "./glide";
 import { GROUND, Reel, during, isTall, onScrub, pad, paint, ramp, screenFit, type Fit } from "./reel";
 
 type Cut = "w" | "t";
 const FRAMES = 90;
 // In screens scrolled: the camera starts to pull back at T0 and the whole window is in view at T1.
-const T0 = 0.12, T1 = 1.75, END = 2.25;
+const T0 = 0.12, T1 = 1.75, END = 2.25, REST = 2;
 
 /**
  * The app's window, the 3D view inside it, and where the film's frame lies so that its robot covers the app's robot exactly, all in the
@@ -79,7 +80,7 @@ export function Film() {
       words.style.transform = `translateY(${(v - 1) * 40}px)`;
     };
 
-    const scrub = onScrub(el, draw);
+    const scrub = onScrub(el, draw, { span: [0, T1], secs: 2 }), leave = scene($(".stop"), scrub);
     // the loop waits for half of its frames, then runs only while it's on screen
     let raf = 0, clock = 0, before = 0;
     const play = (now: number) => {
@@ -93,7 +94,7 @@ export function Film() {
       if (u !== was) scrub.redraw();
     };
     if (!still) raf = requestAnimationFrame(play);
-    return () => { scrub.stop(); cancelAnimationFrame(raf); };
+    return () => { leave?.(); scrub.stop(); cancelAnimationFrame(raf); };
   }, []);
 
   return (
@@ -113,6 +114,7 @@ export function Film() {
           </div>
         </div>
       </div>
+      <i className="stop" style={{ top: `${REST * 100}svh` }} />
     </section>
   );
 }
