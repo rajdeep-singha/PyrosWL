@@ -59,7 +59,7 @@ export function DocsPage() {
               <li>On the home screen, choose <strong>Open the sample robot</strong>. pyros copies a six-joint arm into <code>pyros-samples</code> in your home folder.</li>
               <li>Look at <strong>Torque Budget</strong>, below the 3D view. The elbow's bar is red: it needs 121% of what its motor can give.</li>
               <li>Click the elbow's row. The <strong>Inspector</strong> on the right shows the numbers, and the actuators that fit.</li>
-              <li>Press <strong>use</strong> on one. pyros writes the new rating into the file, and the elbow turns green at 64%.</li>
+              <li>Press <strong>use</strong> on one. pyros writes the new rating into the file, and the elbow drops to 64%.</li>
               <li>Press <strong>Sim</strong> at the top and choose MuJoCo to run the arm in the 3D view.</li>
             </ol>
             <p>
