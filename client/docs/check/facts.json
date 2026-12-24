@@ -1,5 +1,5 @@
 {
- "version": "2.3.0",
+ "version": "2.3.1",
  "set": {
   "payload": 0.0,
   "accel": 2.0,
@@ -11,6 +11,7 @@
  "const": {
   "g": 9.81,
   "damping": 0.05,
+  "limbs": 16,
   "offset_x": 0.04,
   "offset_z": 0.12,
   "ik_damping": 0.05,
@@ -32,9 +33,7 @@
   "drive_eff": 0.9,
   "density": 900.0,
   "mass_lo": 0.3,
-  "mass_hi": 3.0,
-  "cert_accel": 6.0,
-  "cert_margin": 1.4
+  "mass_hi": 3.0
  },
  "materials": {
   "aluminum": {
@@ -61,126 +60,121 @@
  "arm": {
   "shoulder_pan": {
    "rated": 5.0,
-   "holding": 1.01308e-15,
-   "moving": 3.47611,
-   "used": 69.5221,
-   "held": 2.02616e-14,
-   "suggested": 4.86655,
+   "holding": 0.0,
+   "moving": 3.00138,
+   "used": 60.0275,
+   "held": 0.0,
+   "suggested": 4.20193,
    "verdict": "ok"
   },
   "shoulder_lift": {
    "rated": 35.0,
-   "holding": 18.0086,
-   "moving": 20.5202,
-   "used": 58.6292,
-   "held": 51.4532,
-   "suggested": 28.7283,
+   "holding": 19.2462,
+   "moving": 22.2188,
+   "used": 63.4823,
+   "held": 54.9892,
+   "suggested": 31.1063,
    "verdict": "ok"
   },
   "elbow": {
    "rated": 8.0,
-   "holding": 8.32721,
-   "moving": 9.69637,
-   "used": 121.205,
-   "held": 104.09,
-   "suggested": 13.5749,
+   "holding": 8.8933,
+   "moving": 10.4403,
+   "used": 130.504,
+   "held": 111.166,
+   "suggested": 14.6165,
    "verdict": "over"
   },
   "wrist_1": {
    "rated": 7.0,
-   "holding": 2.8051,
-   "moving": 3.2674,
-   "used": 46.6771,
-   "held": 40.0729,
-   "suggested": 4.57436,
+   "holding": 3.03681,
+   "moving": 3.60573,
+   "used": 51.5105,
+   "held": 43.3831,
+   "suggested": 5.04803,
    "verdict": "ok"
   },
   "wrist_2": {
    "rated": 3.0,
-   "holding": 0.541486,
-   "moving": 0.660273,
-   "used": 22.0091,
-   "held": 18.0495,
-   "suggested": 0.924382,
-   "verdict": "oversized"
+   "holding": 0.659691,
+   "moving": 0.810229,
+   "used": 27.0076,
+   "held": 21.9897,
+   "suggested": 1.13432,
+   "verdict": "ok"
   },
   "wrist_3": {
    "rated": 3.0,
-   "holding": 0.548989,
-   "moving": 0.66151,
-   "used": 22.0503,
-   "held": 18.2996,
-   "suggested": 0.926114,
-   "verdict": "oversized"
+   "holding": 0.659691,
+   "moving": 0.790658,
+   "used": 26.3553,
+   "held": 21.9897,
+   "suggested": 1.10692,
+   "verdict": "ok"
   }
  },
  "arm2": {
   "shoulder_pan": {
    "rated": 5.0,
-   "holding": 4.21885e-15,
-   "moving": 4.25266,
-   "used": 85.0531,
-   "held": 8.43769e-14,
-   "suggested": 5.95372,
-   "verdict": "near"
+   "holding": 0.0,
+   "moving": 5.09471,
+   "used": 101.894,
+   "held": 0.0,
+   "suggested": 7.13259,
+   "verdict": "moving-over"
   },
   "shoulder_lift": {
    "rated": 35.0,
-   "holding": 28.1705,
-   "moving": 32.6938,
-   "used": 93.411,
-   "held": 80.4871,
-   "suggested": 45.7714,
+   "holding": 30.1888,
+   "moving": 34.9164,
+   "used": 99.761,
+   "held": 86.2538,
+   "suggested": 48.8829,
    "verdict": "near"
   },
   "elbow": {
    "rated": 8.0,
-   "holding": 15.565,
-   "moving": 18.0708,
-   "used": 225.886,
-   "held": 194.563,
-   "suggested": 25.2992,
+   "holding": 16.5574,
+   "moving": 19.3579,
+   "used": 241.974,
+   "held": 206.968,
+   "suggested": 27.101,
    "verdict": "over"
   },
   "wrist_1": {
    "rated": 7.0,
-   "holding": 7.393,
-   "moving": 8.6348,
-   "used": 123.354,
-   "held": 105.614,
-   "suggested": 12.0887,
+   "holding": 7.67556,
+   "moving": 9.10918,
+   "used": 130.131,
+   "held": 109.651,
+   "suggested": 12.7528,
    "verdict": "over"
   },
   "wrist_2": {
    "rated": 3.0,
-   "holding": 2.79108,
-   "moving": 3.31786,
-   "used": 110.595,
-   "held": 93.0361,
-   "suggested": 4.645,
+   "holding": 2.94404,
+   "moving": 3.54786,
+   "used": 118.262,
+   "held": 98.1347,
+   "suggested": 4.967,
    "verdict": "moving-over"
   },
   "wrist_3": {
    "rated": 3.0,
-   "holding": 2.83603,
-   "moving": 3.3635,
-   "used": 112.117,
-   "held": 94.5344,
-   "suggested": 4.7089,
+   "holding": 2.94404,
+   "moving": 3.53075,
+   "used": 117.692,
+   "held": 98.1347,
+   "suggested": 4.94305,
    "verdict": "moving-over"
   }
  },
- "finer": {
-  "low": 0.599457,
-  "high": 3.05751,
-  "pan": 13.2793
- },
  "elbow": {
-  "gravity": 8.30226,
-  "inertia": 1.39411,
-  "total": 9.69637,
-  "below": 14.1204,
-  "above": 16.4421
+  "gravity": 8.8055,
+  "inertia": 1.63485,
+  "total": 10.4403,
+  "below": 14.818,
+  "above": 17.3957
  },
  "part": {
   "label": "MyActuator RMD-X8 Pro V2 (1:9)",
@@ -188,10 +182,10 @@
   "continuous": 13.0,
   "mass": 0.71,
   "source": "https://www.robotshop.com/products/myactuator-myactuator-rmd-x8-pro-v2-bldc-can-bus-reduction-ratio-19-w-new-driver-mc-x-300o",
-  "need_peak": 13.5749,
-  "need_continuous": 10.409,
-  "moving": 38.7855,
-  "holding": 64.0554
+  "need_peak": 14.6165,
+  "need_continuous": 11.1166,
+  "moving": 41.7614,
+  "holding": 68.41
  },
  "kin": {
   "w": 0.00421583,
@@ -203,10 +197,10 @@
   "ik_ok": true
  },
  "mass": {
-  "m22": 0.502355
+  "m22": 0.5258
  },
  "size": {
-  "passing": 119,
+  "passing": 117,
   "tried": 235,
   "motor": "T-Motor U8 II (170Kv, large drone BLDC)",
   "box": "planetary",
@@ -275,8 +269,8 @@
  },
  "duty": {
   "T": 1.7,
-  "peak": 16.2301,
-  "rms": 15.3439
+  "peak": 16.6107,
+  "rms": 15.6979
  },
  "sim": {
   "ms": 2.0,

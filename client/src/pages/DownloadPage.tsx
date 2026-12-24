@@ -57,9 +57,9 @@ export function DownloadPage() {
               <section className="first" aria-labelledby="first-h">
                 <h2 id="first-h">Your first five minutes</h2>
                 <ol>
-                  <li><h3>Open the sample robot</h3><p>It's on the home screen. Its elbow is under-rated on purpose: the worst-case move needs 121% of the rated torque.</p></li>
+                  <li><h3>Open the sample robot</h3><p>It's on the home screen. Its elbow is under-rated on purpose: the worst-case move needs 131% of the rated torque.</p></li>
                   <li><h3>Click the elbow's bar</h3><p>The Inspector splits the torque into gravity and inertia, and lists production actuators that hold it.</p></li>
-                  <li><h3>Press use</h3><p>pyros writes the new rating into the URDF and solves the arm again: 64% of continuous. Now open your own robot.</p></li>
+                  <li><h3>Press use</h3><p>pyros writes the new rating into the URDF and solves the arm again: 68% of continuous. Now open your own robot.</p></li>
                 </ol>
               </section>
               <p className="fine">

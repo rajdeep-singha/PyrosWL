@@ -28,7 +28,7 @@ from pyros.lsp.analyzers.robotics.engine import snapshot
 from pyros.lsp.analyzers.robotics.physics import verdict
 from pyros.lsp.core.config import Settings
 from pyros.lsp.core.document import Document
-from pyros.robotics import aerial, certify, dynamics, joint_actuators, kinematics, legged, mobile, motors, power, structural, trajectory
+from pyros.robotics import aerial, certify, dynamics, joint_actuators, kinematics, legged, mobile, motors, power, structural, trajectory, tree
 from pyros.robotics.controllers import pid_seed_for_second_order
 from pyros.robotics.kinematics import URDFChain
 from pyros.sim.urdf_to_mjcf import convert_urdf_to_mjcf
@@ -69,23 +69,38 @@ def rodrigues(z, q: float) -> np.ndarray:
     return np.eye(3) + math.sin(q) * skew(z) + (1 - math.cos(q)) * skew(z) @ skew(z)
 
 
+def combined(m1, r1, I1, m2, r2, I2):
+    """Two bodies as one: equation (9) of the Dynamics page."""
+    m = m1 + m2
+    rc = (m1 * r1 + m2 * r2) / m
+    d1, d2 = r1 - rc, r2 - rc
+    return m, rc, (I1 + I2 + m1 * (d1 @ d1 * np.eye(3) - np.outer(d1, d1)) + m2 * (d2 @ d2 * np.eye(3) - np.outer(d2, d2)))
+
+
 class Arm:
-    """The sample's chain, read from its XML and nothing else."""
+    """The sample's arm, read from its XML and nothing else. What is fixed beside the way to `tip`, like the gripper's
+    fingers, is carried by the link it is fixed to."""
 
     def __init__(self, path: Path, tip: str):
         root = etree.parse(str(path)).getroot()
         floats = lambda s: np.array([float(v) for v in s.split()])
-        into = {j.find("child").get("link"): j for j in root.findall("joint")}
+        joints = root.findall("joint")
+        into = {j.find("child").get("link"): j for j in joints}
         links = {l.get("name"): l for l in root.findall("link")}
         path_ = []
         while tip in into:
             path_.append(into[tip])
             tip = into[tip].find("parent").get("link")
-        self.joints = []
-        for j in reversed(path_):
-            o, a, link = j.find("origin"), j.find("axis"), links[j.find("child").get("link")]
-            inertial = link.find("inertial")
+        on_the_way = {j.get("name") for j in path_}
+
+        def place(j):
+            o = j.find("origin")
+            return (np.eye(3), np.zeros(3)) if o is None else (rot(floats(o.get("rpy", "0 0 0"))), floats(o.get("xyz", "0 0 0")))
+
+        def own(link):
+            """(mass, centre of mass, inertia about it) of the link and all that is fixed beside the way, in the link's frame."""
             m, com, I = 0.0, np.zeros(3), np.zeros((3, 3))
+            inertial = links[link].find("inertial")
             if inertial is not None:
                 m = float(inertial.find("mass").get("value"))
                 if inertial.find("origin") is not None:
@@ -93,10 +108,22 @@ class Arm:
                 t = inertial.find("inertia")
                 g = lambda k: float(t.get(k, 0))
                 I = np.array([[g("ixx"), g("ixy"), g("ixz")], [g("ixy"), g("iyy"), g("iyz")], [g("ixz"), g("iyz"), g("izz")]])
+            for j in joints:
+                if j.find("parent").get("link") != link or j.get("name") in on_the_way:
+                    continue
+                assert j.get("type") == "fixed"
+                R, at = place(j)
+                m2, com2, I2 = own(j.find("child").get("link"))
+                if m2:
+                    m, com, I = combined(m, com, I, m2, at + R @ com2, R @ I2 @ R.T)
+            return m, com, I
+
+        self.joints = []
+        for j in reversed(path_):
+            a, (R, at) = j.find("axis"), place(j)
+            m, com, I = own(j.find("child").get("link"))
             axis = floats(a.get("xyz")) if a is not None else np.array([1.0, 0, 0])
-            self.joints.append(dict(
-                name=j.get("name"), type=j.get("type"), p=floats(o.get("xyz", "0 0 0")) if o is not None else np.zeros(3),
-                R=rot(floats(o.get("rpy", "0 0 0"))) if o is not None else np.eye(3), z=axis / np.linalg.norm(axis), m=m, com=com, I=I))
+            self.joints.append(dict(name=j.get("name"), type=j.get("type"), p=at, R=R, z=axis / np.linalg.norm(axis), m=m, com=com, I=I))
         self.moving = [i for i, j in enumerate(self.joints) if j["type"] != "fixed"]
 
     def frames(self, q):
@@ -131,12 +158,7 @@ class Arm:
             j, (R, w, al, a) = self.joints[i], state[i]
             m, r, I = j["m"], j["com"], j["I"]
             if payload and payload[1] == i:
-                mp, rp = payload[0], payload[2]
-                M = m + mp
-                rc = (m * r + mp * rp) / M
-                d1, d2 = r - rc, rp - rc
-                I = I + m * (d1 @ d1 * np.eye(3) - np.outer(d1, d1)) + mp * (d2 @ d2 * np.eye(3) - np.outer(d2, d2))
-                m, r = M, rc
+                m, r, I = combined(m, r, I, payload[0], payload[2], np.zeros((3, 3)))
             F = m * (a + np.cross(al, r) + np.cross(w, np.cross(w, r)))
             N = I @ al + np.cross(w, I @ w)
             if i < n - 1:
@@ -179,36 +201,51 @@ def equations() -> None:
         same("the mass matrix", M, dynamics.mass_matrix(chain, q), 1e-7)
         same("holding and inertia are linear", 2 * g - arm.rnea(q, 0 * q, qdd), arm.rnea(q, 0 * q, -qdd))
 
-    # the payload, and the worst case over sampled poses, with the tool pushed along ±x, ±y and ±z: every chain from the
-    # root to a leaf by itself, and for each joint the chain that asks the most of it
-    lam, acc = dynamics._DAMPING, Settings().tool_accel
+    # the payload, the worst poses the engine names, and that no pose drawn at random asks for more
+    st = Settings()
     for kg in (0.0, 2.0):
-        s = snapshot(ARM, replace(Settings(), payload_kg=kg))
-        hold, move = {}, {}
-        for chain_ in s.chains:
-            arm_, tool = Arm(ARM, chain_.links[-1].name), chain_.tool
-            carried = next(i for i, l in enumerate(chain_.links) if l.name == tool.link) - 1
-            at, rng = np.asarray(tool.position), np.random.default_rng(0)
-            names, m_ = chain_.actuated_joint_names, len(chain_.actuated_joint_names)
-            h, t_ = np.zeros(m_), np.zeros(m_)
-            for _ in range(Settings().physics_samples):
-                q = np.array([float(rng.uniform(a, b)) for a, b in chain_.joint_limits])
-                fr = arm_.frames(q)
-                point = fr[carried][1] + fr[carried][0] @ at
-                Jv = np.array([np.cross(fr[i][2], point - fr[i][1]) if i <= carried else np.zeros(3) for i in arm_.moving]).T
-                pay = (kg, carried, at) if kg else None
-                g = arm_.rnea(q, 0 * q, 0 * q, pay)
-                h = np.maximum(h, abs(g))
-                for d in np.eye(3):
-                    qdd = Jv.T @ np.linalg.solve(Jv @ Jv.T + lam ** 2 * np.eye(3), acc * d)
-                    t = arm_.rnea(q, 0 * q, qdd, pay)
-                    t_ = np.maximum(t_, np.maximum(abs(t), abs(2 * g - t)))
-            for i, name in enumerate(names):
-                worst = max(h[i], t_[i])
-                if worst > move.get(name, -1):
-                    hold[name], move[name] = h[i], worst
-        same(f"worst-case holding torque, {kg:g} kg", [hold[l.joint] for l in s.loads], [l.gravity_only for l in s.loads], 1e-7)
-        same(f"worst-case moving torque, {kg:g} kg", [move[l.joint] for l in s.loads], [l.dynamic_peak for l in s.loads], 1e-7)
+        s = snapshot(ARM, replace(st, payload_kg=kg))
+        names, tool = s.tree.names, s.tree.tool
+        whole = URDFChain.from_urdf(ARM)
+        held = Arm(ARM, tool.link)
+        carried, at = len(held.joints) - 1, np.asarray(tool.position)
+        assert names == whole.actuated_joint_names
+        pay = (kg, carried, at) if kg else None
+
+        def moves(q):
+            """The joint accelerations of equations (1) and (2) for +x, +y and +z."""
+            fr = held.frames(q)
+            point = fr[carried][1] + fr[carried][0] @ at
+            J = np.array([np.cross(fr[i][2], point - fr[i][1]) for i in held.moving]).T
+            for d in np.eye(3):
+                qdd = J.T @ np.linalg.solve(J @ J.T + tree.DAMPING ** 2 * np.eye(3), st.tool_accel * d)
+                fastest = 0.0
+                for k in held.moving:       # the origin of joint k, moved by the joints before it
+                    speed_up = sum((c * np.cross(fr[i][2], fr[k][1] - fr[i][1]) for i, c in zip(held.moving, qdd) if i < k), np.zeros(3))
+                    fastest = max(fastest, float(np.linalg.norm(speed_up)))
+                yield qdd * st.tool_accel / max(st.tool_accel, fastest)
+
+        peaks = s.tree.peaks(payload_kg=kg, tool_accel=st.tool_accel, n_samples=st.physics_samples)
+        for k, (peak, load) in enumerate(zip(peaks, s.loads)):
+            q, qdd = np.array([peak.pose[n] for n in names]), np.array([peak.accel[n] for n in names])
+            nearest = min((sign * m for m in moves(q) for sign in (1, -1)), key=lambda m: np.linalg.norm(m - qdd))
+            same(f"the acceleration at {peak.joint}'s worst pose, {kg:g} kg", nearest, qdd, 1e-7)
+            same(f"moving torque of {peak.joint}, {kg:g} kg", max(abs(held.rnea(q, 0 * q, qdd, pay)[k]), load.gravity_only), load.dynamic_peak, 1e-7)
+        rng = np.random.default_rng(1)
+        hold, move = np.array([l.gravity_only for l in s.loads]), np.array([l.dynamic_peak for l in s.loads])
+        most = np.zeros(len(names))
+        for _ in range(1500):
+            q = rng.uniform(lo, hi)
+            g = held.rnea(q, 0 * q, 0 * q, pay)
+            most = np.maximum(most, abs(g))
+            if (abs(g) > hold * (1 + 1e-7) + 1e-9).any():
+                wrong.append(f"holding, {kg:g} kg: {g} at {q} is more than the engine's worst, {hold}")
+            for qdd in moves(q):
+                t = held.rnea(q, 0 * q, qdd, pay)
+                if (np.maximum(abs(t), abs(2 * g - t)) > move * 1.005 + 1e-9).any():
+                    wrong.append(f"moving, {kg:g} kg: {t} at {q} is more than the engine's worst, {move}")
+        if (most < 0.5 * hold).any():
+            wrong.append(f"holding, {kg:g} kg: nothing drawn at random comes near the engine's worst: {most} of {hold}")
 
     # one step of the inverse kinematics, from the same start
     target = kinematics.fk_chain(chain, [0.3, 0.4, 0.5, 0.2, 0.3, 0.1])[-1].position
@@ -310,17 +347,13 @@ def facts() -> dict:
     armature = next(j for j in mj.iter("joint") if j.get("name") == "elbow").get("armature")
     step = float(mj.find("option").get("timestep"))
     motor_list, boxes = motors.load_catalog()
-    # how far the default search is below one with ten times the poses
-    finer = {l.joint: float(l.dynamic_peak) for l in snapshot(ARM, replace(st, payload_kg=2.0, physics_samples=4000)).loads}
-    short = {j: 100 * (finer[j] / t["moving"] - 1) for j, t in table(2.0).items()}
-    arm_only = [v for j, v in short.items() if j != "shoulder_pan"]
 
     return {
         "version": pyros.__version__,
         "set": {"payload": st.payload_kg, "accel": st.tool_accel, "margin": st.margin, "near": 100 * st.near_rating_frac,
                 "oversized": 100 * st.oversized_frac, "samples": st.physics_samples},
-        "const": {"g": G, "damping": dynamics._DAMPING, "offset_x": float(dynamics._PAYLOAD_OFFSET[0]),
-                  "offset_z": float(dynamics._PAYLOAD_OFFSET[2]),
+        "const": {"g": G, "damping": tree.DAMPING, "limbs": tree.MAX_MOTIONS, "offset_x": float(kinematics.PAYLOAD_OFFSET[0]),
+                  "offset_z": float(kinematics.PAYLOAD_OFFSET[2]),
                   "ik_damping": default(kinematics.inverse_kinematics, "damping"), "ik_step": default(kinematics.inverse_kinematics, "step_clamp"),
                   "ik_tol_mm": 1000 * default(kinematics.inverse_kinematics, "tol"), "ik_iters": default(kinematics.inverse_kinematics, "max_iters"),
                   "ws_samples": default(kinematics.analyze_workspace, "n_samples"),
@@ -331,11 +364,9 @@ def facts() -> dict:
                   "diversity": power.PowerBudget().simultaneity, "reserve": 100 * power.PowerBudget().reserve_fraction,
                   "rho": aerial._RHO, "fom": aerial._FIGURE_OF_MERIT, "esc": aerial._MOTOR_ESC_EFF,
                   "crr": default(mobile.size_drivetrain, "rolling_resistance"), "drive_eff": default(mobile.size_drivetrain, "drivetrain_eff"),
-                  "density": certify.EFFECTIVE_DENSITY, "mass_lo": certify._MASS_BAND[0], "mass_hi": certify._MASS_BAND[1],
-                  "cert_accel": certify._ACCEL, "cert_margin": certify._MARGIN},
+                  "density": certify.EFFECTIVE_DENSITY, "mass_lo": certify._MASS_BAND[0], "mass_hi": certify._MASS_BAND[1]},
         "materials": {k: {"E": v[0] / 1e9, "yield": v[1] / 1e6} for k, v in structural.MATERIALS.items()},
         "arm": table(0), "arm2": table(2.0),
-        "finer": {"low": min(arm_only), "high": max(arm_only), "pan": short["shoulder_pan"]},
         "elbow": {"gravity": abs(split.gravity), "inertia": abs(split.inertial), "total": abs(split.total),
                   "below": 100 * (1 - hold / move), "above": 100 * (move / hold - 1)},
         "part": {"label": cat.label, "peak": cat.peak_torque, "continuous": cat.continuous_torque, "mass": cat.mass, "source": cat.source,

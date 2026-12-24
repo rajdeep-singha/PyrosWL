@@ -14,8 +14,8 @@ Every figure in pyros rests on the assumptions below. They are the usual ones fo
 | Gearbox efficiency applies in motor sizing, not in the torque budget. | The budget is a requirement at the joint. An integrated actuator's rating is already at its output. |
 | Inertial frames are aligned with their link frames. | A rotated `<inertial><origin rpy>` is not applied to the tensor. Exporters write zero almost without exception. |
 | Velocity is zero in the worst-case search. | Coriolis and centrifugal torque are left out there, and included when you evaluate a trajectory. |
-| The worst pose is found by sampling. | The result is a lower bound that tightens with more samples. |
-| Each root-to-tip chain is solved by itself. | A joint that carries several branches reports the heaviest one, and says how many there are. |
+| The worst pose is found by a search. | The result is a lower bound: a higher peak can be missed. |
+| Limbs move one at a time. | A joint that carries several limbs bears the weight of all of them, but the acceleration of one. |
 | The base is fixed. | A mobile robot's own acceleration is not added to its arm. |
 | Floating and planar joints are treated as fixed. | Their motion doesn't contribute. |
 | Masses in the file are right. | This is the assumption that most often fails. Motors are frequently missing from exported masses, and pyros can't know. |

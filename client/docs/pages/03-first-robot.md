@@ -58,7 +58,7 @@ An unloaded arm is rarely the one you need. Click the payload in the bar at the 
 
 {{figure torque-budget-2kg}}
 
-With the original motors the elbow and `wrist_1` can no longer hold the load, and two wrist joints hold it but can't also accelerate it. This is the figure that sizes the robot, so state the payload before you trust any percentage.
+With the original motors the elbow and `wrist_1` can no longer hold the load, and the base and two wrist joints hold it but can't also accelerate it. This is the figure that sizes the robot, so state the payload before you trust any percentage.
 
 ## 6. Simulate it
 

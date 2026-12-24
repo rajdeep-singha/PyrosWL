@@ -25,30 +25,48 @@ $$
 \ddot{\mathbf q} = \mathbf J_v^{\mathsf T}\left(\mathbf J_v\mathbf J_v^{\mathsf T} + \lambda^2\mathbf 1\right)^{-1}\ddot{\mathbf x},\qquad \lambda = {{const.damping}}\ \mathrm m. \tag{1}
 $$
 
-The arm starts from rest, so the term $\dot{\mathbf J}\dot{\mathbf q}$ is zero. Near a singularity the damping keeps equation (1) from demanding an acceleration that would take unbounded torque. The effect is what a careful operator would choose: at full stretch the shoulder is asked for little and the wrist for more.
+The arm starts from rest, so the term $\dot{\mathbf J}\dot{\mathbf q}$ is zero. Near a singularity a small move of the tool can swing the elbow at many times the tool's acceleration, which no controller does. So the whole move is slowed until no joint of the arm accelerates faster than the tool was meant to:
+
+$$
+\ddot{\mathbf q} \leftarrow \ddot{\mathbf q}\,\min\!\left(1,\ \frac{a}{\max_k \lVert\ddot{\mathbf p}_k\rVert}\right), \tag{2}
+$$
+
+where $\mathbf p_k$ is the origin of joint $k$.
 
 ## The search
 
-pyros draws $N = {{set.samples}}$ configurations uniformly within the joint limits, from a fixed seed. For each one it evaluates the holding torque and the torque of six moves:
+For every joint pyros looks for two maxima over the whole range of the robot, the torque to stand still and the torque of six moves:
 
 $$
-\tau_i^{\text{hold}} = \max_{\mathbf q}\,\bigl\lvert g_i(\mathbf q)\bigr\rvert,\qquad
-\tau_i^{\text{move}} = \max_{\mathbf q,\,\ddot{\mathbf x}}\,\bigl\lvert\, [\mathbf M(\mathbf q)\,\ddot{\mathbf q}(\ddot{\mathbf x})]_i + g_i(\mathbf q) \,\bigr\rvert. \tag{2}
+\begin{aligned}
+\tau_i^{\text{hold}} &= \max_{\mathbf q}\,\bigl\lvert g_i(\mathbf q)\bigr\rvert,\\
+\tau_i^{\text{move}} &= \max_{\mathbf q,\,\ddot{\mathbf x}}\,\bigl\lvert\, [\mathbf M(\mathbf q)\,\ddot{\mathbf q}(\ddot{\mathbf x})]_i + g_i(\mathbf q) \,\bigr\rvert.
+\end{aligned} \tag{3}
 $$
 
 At rest, torque is linear in acceleration, so a move and its reverse need one solution between them:
 
 $$
-\boldsymbol\tau(-\ddot{\mathbf q}) = 2\,\mathbf g(\mathbf q) - \boldsymbol\tau(\ddot{\mathbf q}). \tag{3}
+\boldsymbol\tau(-\ddot{\mathbf q}) = 2\,\mathbf g(\mathbf q) - \boldsymbol\tau(\ddot{\mathbf q}). \tag{4}
 $$
+
+It starts from several thousand configurations drawn uniformly within the joint limits, from a fixed seed so that results repeat. The worst of them, for each joint, are then climbed to a maximum. Turning one joint while the others stay still, a holding torque has the form
+
+$$
+g_i(q_j) = a + b\cos q_j + c\sin q_j, \tag{5}
+$$
+
+so three evaluations give its exact maximum on that line, and the climb takes the joints in turn until nothing improves. The moving torque has no such form and is climbed by trying smaller and smaller steps.
 
 Velocity is zero in the search. Peak acceleration happens at the start and the end of a move, where velocity vanishes, and the Coriolis term is small beside it for ordinary motions. To include it, evaluate a specific move: see [Trajectories and control](/docs/trajectories-and-control).
 
-A sampled maximum is a lower bound on the true one. For the sample arm with 2 kg, ten times as many poses raise the figures of the shoulder lift, elbow and wrists by {{finer.low:0}} to {{finer.high:0}}%, and that of the base joint, which sees only acceleration, by {{finer.pan:0}}%. The design margin exists partly for this. `physics_samples` raises the number of poses, at a proportional cost in time.
+A search can miss the highest peak, so both figures are lower bounds. The holding torque is the firmer of the two. `physics_samples` sets the least number of starting configurations.
 
 ## Branching robots
 
-A robot with two arms or four legs has several root-to-tip chains. Each is solved by itself, up to sixteen of them. A joint shared by several chains, such as a waist, reports the chain that asks the most of it, and the hover text says how many branches it carries. When all of them load together the real requirement is higher.
+A robot is solved whole. Every joint carries all that hangs beyond it: a waist carries both arms, and a camera on the first link weighs on the joint under it although it isn't on the way to the tool.
+
+Limbs are moved one at a time, first the tool and then each other limb that has joints of its own, up to {{const.limbs}} of them, while the weight of the whole robot is carried. The payload stays at the tool point throughout. A joint reports the move that asks the most of it. Two arms accelerating in the same instant would ask a shared waist for more.
 
 ## Verdicts
 
@@ -66,7 +84,7 @@ Let $\tau_{\max}$ be the joint's effort limit, and $\tau_{\text{cont}}$ the cont
 where
 
 $$
-\text{utilisation} = \max\!\left(\frac{\tau^{\text{move}}}{\tau_{\max}},\ \frac{\tau^{\text{hold}}}{\tau_{\text{cont}}}\right). \tag{4}
+\text{utilisation} = \max\!\left(\frac{\tau^{\text{move}}}{\tau_{\max}},\ \frac{\tau^{\text{hold}}}{\tau_{\text{cont}}}\right). \tag{6}
 $$
 
 The peak rating is measured against moments, the continuous rating against holding, because heat accumulates while a joint stands still under load. The distinction in rows three and four is deliberate as well. If you state the motion, missing it is a failure. If pyros assumed it, the joint may still be the right one, and the finding only tells you where a controller will have to slow down.
@@ -76,7 +94,7 @@ The peak rating is measured against moments, the continuous rating against holdi
 Where a joint is over its rating, pyros suggests
 
 $$
-\tau_{\text{suggested}} = {{set.margin}}\ \tau^{\text{move}}. \tag{5}
+\tau_{\text{suggested}} = {{set.margin}}\ \tau^{\text{move}}. \tag{7}
 $$
 
 The margin of {{set.margin}} covers what the rigid-body model leaves out, friction and transmission loss above all, and the payload growing later. For the sample elbow it gives {{set.margin}} × {{arm.elbow.moving:2}} = {{arm.elbow.suggested:2}} N·m.
@@ -92,4 +110,4 @@ The margin of {{set.margin}} covers what the rigid-body model leaves out, fricti
 | `wrist_2` | {{arm2.wrist_2.rated:0}} | {{arm2.wrist_2.holding:2}} | {{arm2.wrist_2.moving:2}} | {{arm2.wrist_2.used:0}}% | {{arm2.wrist_2.suggested:1}} |
 | `wrist_3` | {{arm2.wrist_3.rated:0}} | {{arm2.wrist_3.holding:2}} | {{arm2.wrist_3.moving:2}} | {{arm2.wrist_3.used:0}}% | {{arm2.wrist_3.suggested:1}} |
 
-Torques in N·m. The elbow and `wrist_1` are over: they can't hold 2 kg. `wrist_2` and `wrist_3` hold it but have to slow down. Raising the elbow alone would not be enough, and because a larger motor adds mass that every joint below it carries, the arm should be solved again after each change.
+Torques in N·m. The elbow and `wrist_1` can't hold 2 kg. `wrist_2` and `wrist_3` hold it but have to slow down, and so does the base joint, just. Raising the elbow alone would not be enough, and because a larger motor adds mass that every joint below it carries, the arm should be solved again after each change.

@@ -15,14 +15,25 @@ These need a saved file, because the solver reads the robot from disk.
 | `torque.moving-over-rating` | Warning | It holds the payload but has to slow down to move it at the assumed acceleration |
 | `torque.near-rating` | Warning | At or above {{set.near:0}}% of the rating |
 | `torque.oversized` | Hint | At or below {{set.oversized:0}}% of the rating |
+| `torque.not-checked` | Warning | The robot couldn't be solved, so no joint is judged. The message says why. |
 
 ## Structure
 
 | Code | Severity | Meaning |
 | --- | --- | --- |
 | `xml.parse` | Error | The file is not well-formed XML |
+| `value.not-a-number` | Error | Text, or the wrong count of numbers, where numbers belong |
+| `value.not-finite` | Error | `nan` or `inf` |
+| `robot.empty` | Error | A robot without links |
+| `robot.loop` | Error | A joint that closes a loop. A URDF is a tree. |
+| `link.two-parents` | Error | Two joints with the same child |
+| `link.unnamed`, `joint.unnamed` | Error | An element without a name |
+| `joint.type-missing`, `joint.type-unknown` | Error | No joint type, or one URDF doesn't have |
+| `joint.mimic-unknown` | Error | It mimics a joint that doesn't exist, or itself |
 | `joint.limit-missing` | Error | A revolute or prismatic joint without `<limit>` |
 | `joint.limit-inverted` | Error | `lower` is above `upper` |
+| `joint.limit-degrees` | Warning | A range that looks like degrees |
+| `joint.velocity-nonpositive` | Warning | A speed limit of zero or less |
 | `joint.effort-missing` | Warning | No `effort`, so the joint can't be judged |
 | `joint.effort-nonpositive` | Error | A rating of zero or less |
 | `joint.parent-missing`, `joint.child-missing` | Error | The joint names a link that doesn't exist |
@@ -71,6 +82,7 @@ These need a saved file, because the solver reads the robot from disk.
 | `sensor.unknown-link` | Error | The sensor is attached to a link that doesn't exist |
 | `sensor.unknown-frame` | Warning | Its `gz_frame_id` is not a frame of the robot |
 | `sensor.unsupported-type` | Warning | A type Gazebo Harmonic loads and never runs |
+| `sensor.unknown-type` | Warning | A type Gazebo Harmonic doesn't have |
 | `sensor.no-frame-id` | Warning | No `gz_frame_id`, so messages carry Gazebo's own scoped name |
 | `sensor.no-topic` | Information | A default topic that depends on the world's name |
 | `sensor.update-rate` | Warning | A missing rate, or one no real device has |
