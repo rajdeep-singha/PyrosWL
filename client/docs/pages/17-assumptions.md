@@ -16,7 +16,7 @@ Every figure in pyros rests on the assumptions below. They are the usual ones fo
 | Velocity is zero in the worst-case search. | Coriolis and centrifugal torque are left out there, and included when you evaluate a trajectory. |
 | The worst pose is found by a search. | The result is a lower bound: a higher peak can be missed. |
 | Limbs move one at a time. | A joint that carries several limbs bears the weight of all of them, but the acceleration of one. |
-| The base is fixed. | A mobile robot's own acceleration is not added to its arm. |
+| The base is fixed. | A mobile robot's own acceleration is not added to its arm, and the legs of a walking robot are worked out without the weight they stand under. |
 | Floating and planar joints are treated as fixed. | Their motion doesn't contribute. |
 | Masses in the file are right. | This is the assumption that most often fails. Motors are frequently missing from exported masses, and pyros can't know. |
 

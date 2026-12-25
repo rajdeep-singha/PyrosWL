@@ -68,6 +68,10 @@ A robot is solved whole. Every joint carries all that hangs beyond it: a waist c
 
 Limbs are moved one at a time, first the tool and then each other limb that has joints of its own, up to {{const.limbs}} of them, while the weight of the whole robot is carried. The payload stays at the tool point throughout. A joint reports the move that asks the most of it. Two arms accelerating in the same instant would ask a shared waist for more.
 
+## Robots on legs
+
+The body is held still in all of this, so a leg is worked out as if it hung from it. Standing, the same leg also carries the robot's weight, and that is not in these figures. pyros therefore gives a leg no verdict when it is strong enough to hang: the budget says that the weight isn't counted, the status bar shows no tick, and no motor is suggested. A leg that can't even hold itself is still marked. Legs are recognised by the names of their joints and links, such as hip, thigh, knee, calf, femur, tibia and ankle.
+
 ## Verdicts
 
 Let $\tau_{\max}$ be the joint's effort limit, and $\tau_{\text{cont}}$ the continuous rating of its actuator where the file records the part. The first rule that applies decides:
