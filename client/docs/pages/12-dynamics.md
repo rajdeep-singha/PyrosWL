@@ -86,6 +86,8 @@ The terms carry signs and can oppose each other, so they are never added as magn
 
 ## The payload
 
+Whatever is fixed to a link beside the way to the tool, such as a camera or a gripper's fingers, is combined with it in the same way as the payload below.
+
 A payload $m_p$ is a point mass fixed to the link that holds it, at the tool point $\mathbf r_p$. The link's mass, centre of mass and inertia are replaced by those of the combined body, with $\mathbf d_\ell = \mathbf r_i - \mathbf r_c$ and $\mathbf d_p = \mathbf r_p - \mathbf r_c$:
 
 $$

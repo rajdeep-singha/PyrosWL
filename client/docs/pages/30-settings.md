@@ -32,7 +32,7 @@ ignore = ["torque.oversized"]
 | `margin` | {{set.margin}} | Factor on suggested ratings |
 | `near_rating_frac` | 0.85 | Share of the rating from which a joint is flagged as close |
 | `oversized_frac` | 0.25 | Share of the rating below which it is flagged as oversized |
-| `physics_samples` | {{set.samples}} | Poses searched for the worst case |
+| `physics_samples` | {{set.samples}} | Least number of poses the search for the worst case starts from |
 | `physics_enabled` | true | Run the solver. Structural checks always run. |
 | `ignore` | none | [Finding codes](/docs/findings) to suppress |
 | `xacro_args` | none | Arguments for each xacro file, keyed by its path |

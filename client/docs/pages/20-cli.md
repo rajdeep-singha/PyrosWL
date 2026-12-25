@@ -74,6 +74,20 @@ pyros generate-bom --urdf my_arm.urdf
 
 `design-arm` writes a URDF whose links and actuators were sized for the payload and reach. `load-robot` fetches a real robot's description with its meshes. `generate-ros2-control` writes the `<ros2_control>` block, `controllers.yaml` and a launch file that agree with each other.
 
+## Extend a workspace
+
+```
+pyros add sensor
+pyros setup nav2
+pyros deploy docker
+pyros migrate ./ros1_ws -o ./ros2_ws
+pyros undo
+```
+
+`add` and `setup` ask what they need and show every file before they write it. `deploy` writes a Dockerfile, a systemd service, a Kubernetes manifest or a CI pipeline. `migrate` converts what it can and lists, with file and line, what is left to do by hand: treat its result as a draft.
+
+`undo` takes back the last change of `add`, `setup` or `deploy`. If you edited one of the files since, it stops and names the file, so your edits stay. `pyros undo --force` puts the earlier text back anyway.
+
 ## Simulate and diagnose
 
 ```

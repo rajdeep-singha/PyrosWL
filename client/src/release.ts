@@ -7,7 +7,7 @@
 // The files are the ones `ide/publish_r2.py` uploads, under the same names.
 
 const base: string = "https://pub-000aee23fdd245238254f74cf16dad3b.r2.dev";
-const version = "2.2.1";
+const version = "2.3.1";
 
 export type Download = { label: string; note: string; name: string; kind: string; mb: number; file: string };
 
@@ -21,14 +21,14 @@ export const release = {
   live: base !== "",
   sums: `${base}/v${version}/SHA256SUMS`,
   windows: [
-    build("Windows 10 / 11", "Installer, no administrator rights needed", "win32-x64", ".exe", 227),
-    build("Windows 10 / 11", "Runs from any folder", "win32-x64", ".zip", 343),
+    build("Windows 10 / 11", "Installer, no administrator rights needed", "win32-x64", ".exe", 226),
+    build("Windows 10 / 11", "Runs from any folder", "win32-x64", ".zip", 342),
   ],
   linux: [
-    build("Ubuntu / Debian, x64", "Ubuntu 22.04 and newer", "linux-x64", ".deb", 252),
+    build("Ubuntu / Debian, x64", "Ubuntu 22.04 and newer", "linux-x64", ".deb", 251),
     build("Ubuntu / Debian, arm64", "Jetson, Raspberry Pi and other arm64 machines", "linux-arm64", ".deb", 226),
-    build("Other Linux, x64", "Runs from any folder. On Ubuntu, use the .deb", "linux-x64", ".tar.gz", 330),
-    build("Other Linux, arm64", "Runs from any folder. On Ubuntu, use the .deb", "linux-arm64", ".tar.gz", 316),
+    build("Other Linux, x64", "Runs from any folder. On Ubuntu, use the .deb", "linux-x64", ".tar.gz", 329),
+    build("Other Linux, arm64", "Runs from any folder. On Ubuntu, use the .deb", "linux-arm64", ".tar.gz", 315),
   ],
 };
 
