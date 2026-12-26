@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { ask } from "@/lib/invite";
 import { release } from "@/release";
 import { detectOS } from "@/lib/os";
 
@@ -26,10 +27,9 @@ export function Waitlist() {
     const input = e.currentTarget.querySelector("input")!;
     setMsg("Sending…");
     try {
-      const { supabase } = await import("@/lib/supabase");
-      const { error } = await supabase.from("waitlist").insert([{ email: input.value }]);
-      if (error && error.code !== "23505") throw error;
-      setMsg(error ? "You're already on the list." : "Thanks. We'll email you an invite.");
+      const { state } = await ask({ do: "list", email: input.value });
+      if (state === "not an email") return setMsg("That doesn't look like an email address.");
+      setMsg(state === "listed before" ? "You're already on the list." : "Thanks. We'll email you an invite.");
       input.value = "";
     } catch {
       setMsg("That didn't go through. Try again in a moment.");

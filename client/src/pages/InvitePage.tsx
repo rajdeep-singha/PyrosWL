@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import type { Ask, Reply } from "../../api/invite";
+import type { Reply } from "../../api/invite";
 import { CodeBlock, Header, Footer } from "@/components";
 import { Waitlist } from "@/home/Get";
+import { ask } from "@/lib/invite";
 import { Builds } from "./Builds";
 
 const address = (code: string) => `${location.origin}/invite#${code}`;
@@ -12,12 +13,6 @@ function who() {
   const mine = localStorage.getItem("pyros-who") ?? crypto.randomUUID();
   localStorage.setItem("pyros-who", mine);
   return mine;
-}
-
-async function send(ask: Ask): Promise<Reply> {
-  const r = await fetch("/api/invite", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ask) });
-  if (!r.ok) throw new Error(String(r.status));
-  return r.json();
 }
 
 const SAYS = {
@@ -35,14 +30,14 @@ export function InvitePage() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    send({ do: "look", code }).then(setReply, () => setFailed(true));
+    ask({ do: "look", code }).then(setReply, () => setFailed(true));
   }, [code]);
 
   const accept = async () => {
     setBusy(true);
     setFailed(false);
     try {
-      setReply(await send({ do: "accept", code, who: who() }));
+      setReply(await ask({ do: "accept", code, who: who() }));
       history.replaceState(null, "", "/invite");
     } catch {
       setFailed(true);
@@ -55,7 +50,7 @@ export function InvitePage() {
       <Header here="download" />
       <main className="page">
         <div className="wrap">
-          {reply?.state === "in" ? <In {...reply} /> : reply && <Out state={reply.state} busy={busy} accept={accept} />}
+          {reply?.state === "in" ? <In {...reply} /> : reply && reply.state in SAYS && <Out state={reply.state as keyof typeof SAYS} busy={busy} accept={accept} />}
           <p role="status">{failed ? "That didn't go through. Try again in a moment." : ""}</p>
         </div>
       </main>
