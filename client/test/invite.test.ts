@@ -8,6 +8,7 @@ function setUp() {
   const store: Store = {
     create: async (key, value) => !kept.has(key) && !!kept.set(key, value),
     read: async (key) => kept.get(key),
+    keys: async (prefix) => [...kept.keys()].filter((key) => key.startsWith(prefix)),
     link: async (path) => `https://bucket/${path}?signed`,
   };
   const invites = new Invites(store, "a secret");
@@ -86,6 +87,16 @@ test("only someone who is in gets a download, and only a release's file", async 
   assert.equal(await invites.download("v2.3.2/pyros-2.3.2-win32-x64.exe"), undefined);
   for (const path of [null, "", "release.json", "invites/used/x", "v2.3.2/../release.json", "v2.3.2/pyros-/../../release.json"])
     assert.equal(await invites.download(path, cookie), undefined, String(path));
+});
+
+test("an email is kept once, under a name that doesn't give it away", async () => {
+  const { invites, kept } = setUp();
+  const leave = async (email: unknown) => (await invites.answer({ do: "list", email })).reply.state;
+  assert.equal(await leave("Asha@Example.com "), "listed");
+  assert.equal(await leave("asha@example.com"), "listed before");
+  for (const no of [undefined, "", "asha", "a@b", "a b@c.de", "a,b@c.de", `${"a".repeat(250)}@b.de`]) assert.equal(await leave(no), "not an email", String(no));
+  assert.deepEqual((await invites.waiting()).map((w) => w.email), ["asha@example.com"]);
+  assert.match([...kept.keys()].join(), /^waitlist\/[0-9a-f]{64}$/);
 });
 
 test("without its settings the server says so and gives nothing away", async () => {

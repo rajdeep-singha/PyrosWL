@@ -3,7 +3,8 @@
  * downloads and seven invites of their own.
  *
  * Every link is signed, so only what's been used is stored: one small object
- * per accepted invite and per browser, in the download bucket.
+ * per accepted invite and per browser, in the download bucket. The emails of
+ * people who ask for an invite are kept there too, under names nobody can guess.
  */
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { AwsClient } from "aws4fetch";
@@ -17,12 +18,14 @@ export interface Store {
   /** False if it's there already. Of several at once, one gets true. */
   create(key: string, value: string): Promise<boolean>;
   read(key: string): Promise<string | undefined>;
+  keys(prefix: string): Promise<string[]>;
   link(path: string): Promise<string>;
 }
 
-export type Ask = { do?: unknown; code?: unknown; who?: unknown };
+export type Ask = { do?: unknown; code?: unknown; who?: unknown; email?: unknown };
 export type Reply =
   | { state: "invite" | "used" | "personal" | "full" | "wrong" }
+  | { state: "listed" | "listed before" | "not an email" }
   | { state: "in"; link: string; invites: { code: string; used: boolean }[] };
 
 export class Invites {
@@ -70,7 +73,21 @@ export class Invites {
     return { state: "in", link: this.sign("p", id), invites };
   }
 
+  /** Someone without an invite asks for one. */
+  private async list(given: unknown): Promise<Reply> {
+    const email = typeof given === "string" ? given.trim().toLowerCase() : "";
+    if (email.length > 254 || !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email)) return { state: "not an email" };
+    const isNew = await this.store.create(`waitlist/${this.mac(`email:${email}`)}`, JSON.stringify({ email, at: new Date().toISOString() }));
+    return { state: isNew ? "listed" : "listed before" };
+  }
+
+  async waiting(): Promise<{ email: string; at: string }[]> {
+    const all = await Promise.all((await this.store.keys("waitlist/")).map((key) => this.store.read(key)));
+    return all.map((entry) => JSON.parse(entry!)).sort((a, b) => a.at.localeCompare(b.at));
+  }
+
   async answer(ask: Ask, cookie?: string): Promise<{ reply: Reply; cookie?: string }> {
+    if (ask.do === "list") return { reply: await this.list(ask.email) };
     const me = this.me(cookie);
     if (me) return { reply: await this.page(me) };
 
@@ -115,6 +132,17 @@ export function bucket(env: NodeJS.ProcessEnv): Store {
       const r = await aws.fetch(at(key));
       if (!r.ok && r.status !== 404) throw new Error(`bucket: ${r.status}`);
       return r.ok ? r.text() : undefined;
+    },
+    async keys(prefix) {
+      const found: string[] = [];
+      for (let after = ""; ;) {
+        const r = await aws.fetch(`${at("")}?list-type=2&prefix=${encodeURIComponent(prefix)}&start-after=${encodeURIComponent(after)}`);
+        if (!r.ok) throw new Error(`bucket: ${r.status}`);
+        const page = [...(await r.text()).matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
+        if (!page.length) return found;
+        found.push(...page);
+        after = page[page.length - 1];
+      }
     },
     async link(path) {
       return (await aws.sign(`${at(path)}?X-Amz-Expires=${LINK_SECONDS}`, { aws: { signQuery: true } })).url;
