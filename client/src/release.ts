@@ -7,7 +7,7 @@
 // and only invited people can download (api/invite.ts).
 // The files are the ones `ide/publish_r2.py` uploads, under the same names.
 
-const base: string = "https://pub-000aee23fdd245238254f74cf16dad3b.r2.dev";
+const base: string = "";
 const version = "2.3.2";
 
 export type Download = { label: string; note: string; name: string; kind: string; mb: number; path: string; file: string };
