@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
-import { Home, DownloadPage } from "@/pages";
+import { Home, DownloadPage, InvitePage } from "@/pages";
 
 // The docs and the fonts of their equations load only when someone opens them.
 const DocsPage = lazy(() => import("@/pages/DocsPage").then((m) => ({ default: m.DocsPage })));
@@ -23,6 +23,7 @@ export default function App() {
         <Route path="/docs" element={docs} />
         <Route path="/docs/:page" element={docs} />
         <Route path="/download" element={<DownloadPage />} />
+        <Route path="/invite" element={<InvitePage />} />
         <Route path="*" element={<Home />} />
       </Routes>
       {hosted && <Analytics />}

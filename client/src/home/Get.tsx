@@ -29,7 +29,7 @@ export function Waitlist() {
       const { supabase } = await import("@/lib/supabase");
       const { error } = await supabase.from("waitlist").insert([{ email: input.value }]);
       if (error && error.code !== "23505") throw error;
-      setMsg(error ? "You're already on the list." : "Thanks. We'll email you when your download is ready.");
+      setMsg(error ? "You're already on the list." : "Thanks. We'll email you an invite.");
       input.value = "";
     } catch {
       setMsg("That didn't go through. Try again in a moment.");
