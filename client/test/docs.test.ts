@@ -33,7 +33,7 @@ test("the pages stay in the order of their groups", () => {
 test("links lead to a page and a heading that exist", () => {
   const ids = new Map(pages.map((p) => [p.slug, new Set(p.headings.map((h) => h.id))]));
   for (const p of pages) for (const [, href] of p.html.matchAll(/href="([^"]+)"/g)) {
-    if (/^(https:|mailto:)/.test(href) || href === "/download") continue;
+    if (/^(https:|mailto:)/.test(href) || ["/download", "/invite"].includes(href)) continue;
     const [path, hash] = href.split("#"), slug = path ? path.replace("/docs/", "") : p.slug;
     assert.ok(ids.has(slug), `${p.slug} links to ${href}`);
     if (hash) assert.ok(ids.get(slug)!.has(hash), `${p.slug} links to ${href}`);

@@ -5,6 +5,8 @@ summary: Windows and Linux installers, checksums, updates, and what the IDE need
 ---
 The IDE is one download. It bundles its own Python, the pyros engine and MuJoCo, so it needs neither a Python installation nor ROS 2 to open a robot, check it and simulate it. ROS 2 and Gazebo are used where they are installed.
 
+pyros is by invitation for now. [Ask for an invite](/download); accepting it opens a page with the downloads.
+
 ## Requirements
 
 | | Windows | Linux |
@@ -16,7 +18,7 @@ The IDE is one download. It bundles its own Python, the pyros engine and MuJoCo,
 
 ## Windows
 
-1. Download the installer from [the download page](/download).
+1. Download the installer from [your invite page](/invite).
 2. Run it. The installer isn't code-signed yet, so Windows shows a SmartScreen warning. Choose **More info**, then **Run anyway**.
 3. Open pyros from the Start menu.
 
@@ -40,7 +42,7 @@ sudo chown root chrome-sandbox && sudo chmod 4755 chrome-sandbox
 
 ## Verify the download
 
-Each release publishes the SHA-256 digests of its files, linked from [the download page](/download). In PowerShell:
+Each release publishes the SHA-256 digests of its files, linked from [your invite page](/invite). In PowerShell:
 
 ```
 Get-FileHash .\pyros-*-win32-x64.exe -Algorithm SHA256
