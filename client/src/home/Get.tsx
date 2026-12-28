@@ -29,7 +29,7 @@ export function Waitlist() {
     try {
       const { state } = await ask({ do: "list", email: input.value });
       if (state === "not an email") return setMsg("That doesn't look like an email address.");
-      setMsg(state === "listed before" ? "You're already on the list." : "Thanks. We'll email you an invite.");
+      setMsg(state === "listed before" ? "We have your email already. Look for our mail, in spam too." : "Thanks. We'll email you the download link, for Windows and Linux.");
       input.value = "";
     } catch {
       setMsg("That didn't go through. Try again in a moment.");
